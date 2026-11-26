@@ -18,8 +18,13 @@ end
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_STYLE_OVERRIDE", "kvantum")
 
--- Force dark GTK theme for nm-connection-editor, blueman-manager, etc.
-hl.env("GTK_THEME", "Adwaita:dark")
+-- No GTK_THEME here. Exported globally it forces GTK's built-in theme onto
+-- libadwaita apps too, which then ignore libadwaita's stylesheet — and with it
+-- every variable in apps/theme/gtk-4.0/gtk.css. That is what left Nautilus
+-- with raised header tiles and a Preferences dialog whose toggle groups and
+-- radio rows fell apart. GTK3 apps (nm-connection-editor, blueman, the portal
+-- file chooser) get dark Adwaita from gsettings + settings.ini instead
+-- (scripts/theme-install.sh sets both).
 
 -- Custom wallpaper folder, for scripts launched by Hyprland.
 if settings.wallpaper_dir then

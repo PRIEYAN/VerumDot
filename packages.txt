@@ -6,7 +6,7 @@
 
 # ── core (always) ──────────────────────────────────────────────────────
 hyprland
-hyprpaper
+awww                # wallpaper daemon (cross-fades between wallpapers)
 hypridle
 hyprlock
 hyprcursor

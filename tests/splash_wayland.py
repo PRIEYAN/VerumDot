@@ -100,7 +100,7 @@ ShellRoot {
                                HYPRLAND_INSTANCE_SIGNATURE='fixture',XDG_CACHE_HOME=str(base/scenario),TEST_LAYERS='{}')
                 if scenario=='ready':
                     child_env['TEST_LAYERS']=json.dumps({name:{'levels':{'0':[
-                        {'namespace':ns,'w':800,'h':600,'alpha':1} for ns in ('hyprpaper','waybar')]}} for name in names})
+                        {'namespace':ns,'w':800,'h':600,'alpha':1} for ns in ('awww-daemon','waybar')]}} for name in names})
                 (rice/'assets/splash.mp4').write_bytes(b'not a video' if scenario=='invalid-media' else original_video)
                 cache=base/scenario/'hypr/splash.log'
                 started=time.monotonic()

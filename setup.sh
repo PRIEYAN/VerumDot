@@ -494,7 +494,7 @@ GROUP_LABEL=(
 
 pkgs_for() { # -> newline separated pacman packages
   case "$1" in
-    core)  printf '%s\n' hyprland hyprpaper hypridle hyprlock hyprcursor \
+    core)  printf '%s\n' hyprland awww hypridle hyprlock hyprcursor \
              xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
              waybar rofi quickshell mako jq inotify-tools curl rsync git python lua socat \
              libnotify xdg-utils qt6-declarative qt6-svg qt6-wayland \

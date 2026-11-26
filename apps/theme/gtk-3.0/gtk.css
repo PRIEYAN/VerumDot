@@ -1,12 +1,18 @@
-/* macOS Sonoma glass for GTK3 apps (nm-connection-editor, blueman, file
-   dialogs). Mirrors gtk-4.0/gtk.css; symlinked to ~/.config/gtk-3.0/gtk.css.
+/* Pure-black glass for GTK3 apps: the portal file chooser (every "Open…" /
+   "Save as…" picker goes through xdg-desktop-portal-gtk, which is GTK3),
+   nm-connection-editor, blueman. Same look as gtk-4.0/gtk.css: black glass
+   frosted by Hyprland's blur, 2px corners, selection inverted to white with
+   black text. Symlinked to ~/.config/gtk-3.0/gtk.css.
 
    As in the GTK4 sheet, header controls are pinned to a single height so a
    button-heavy header cannot grow taller than a sparse one beside it. */
 
-@define-color surface   rgba(30, 30, 30, 0.72);
-@define-color raised    rgba(255, 255, 255, 0.12);
-@define-color line      rgba(255, 255, 255, 0.18);
+@define-color surface   rgba(0, 0, 0, 0.60);
+/* Popovers, menus, tooltips and message dialogs float over other content,
+   not the wallpaper, so they are near-opaque. */
+@define-color sheet     rgba(8, 8, 8, 0.97);
+@define-color raised    rgba(255, 255, 255, 0.08);
+@define-color line      rgba(255, 255, 255, 0.14);
 @define-color hoverbg   rgba(255, 255, 255, 0.08);
 @define-color activebg  rgba(255, 255, 255, 0.15);
 @define-color fg        rgba(255, 255, 255, 0.95);
@@ -15,18 +21,27 @@
 @define-color accent    #ffffff;
 @define-color on-accent #000000;
 
+/* Adwaita-dark's own named colours, so widgets this sheet doesn't restyle
+   (the file chooser's list, spin buttons, …) select white-on-black too. */
+@define-color theme_selected_bg_color #ffffff;
+@define-color theme_selected_fg_color #000000;
+@define-color theme_unfocused_selected_bg_color #e6e6e6;
+@define-color theme_unfocused_selected_fg_color #000000;
+@define-color theme_bg_color #000000;
+@define-color theme_base_color #000000;
+
 window,
 window.background,
 window.background.csd,
 dialog,
 dialog.background {
-  border-radius: 18px;
+  border-radius: 2px;
   background-color: @surface;
   background-image: none;
   color: @fg;
 }
 
-decoration { border-radius: 18px; box-shadow: none; background-color: transparent; }
+decoration { border-radius: 2px; box-shadow: none; background-color: transparent; }
 
 *, label, image { color: @fg; }
 
@@ -60,7 +75,7 @@ button {
   background-color: @raised;
   background-image: none;
   border: none;
-  border-radius: 9px;
+  border-radius: 2px;
   color: @fg;
   text-shadow: none;
   box-shadow: none;
@@ -92,7 +107,7 @@ entry, entry.search, searchbar entry {
   background-color: @raised;
   background-image: none;
   border: none;
-  border-radius: 9px;
+  border-radius: 2px;
   min-height: 30px;
   padding: 0 10px;
   color: @fg;
@@ -114,7 +129,7 @@ notebook, notebook header, .view {
 .sidebar, placessidebar { background-color: rgba(255, 255, 255, 0.04); color: @fg; }
 
 list row, .sidebar row {
-  border-radius: 9px;
+  border-radius: 2px;
   margin: 1px 6px;
   min-height: 32px;
   color: @fg;
@@ -123,6 +138,17 @@ row:hover    { background-color: @hoverbg; }
 row:selected { background-color: rgba(255, 255, 255, 0.92); color: #000000; }
 
 treeview:selected, treeview.view:selected { background-color: rgba(255, 255, 255, 0.92); color: #000000; }
+
+/* The file chooser's places sidebar selects with Adwaita's own, more
+   specific rule; name it so it inverts like every other selection. */
+placessidebar row:selected,
+.sidebar row:selected,
+placessidebar row:selected:backdrop,
+.sidebar row:selected:backdrop { background-color: rgba(255, 255, 255, 0.92); }
+placessidebar row:selected label,
+placessidebar row:selected image,
+.sidebar row:selected label,
+.sidebar row:selected image { color: #000000; }
 
 /* A selected row is a solid white fill, so everything inside it has to invert
    to black. The rules above set `color` on `*`, `label` and `image` directly,
@@ -148,7 +174,7 @@ separator { background-color: @line; min-width: 1px; min-height: 1px; }
 messagedialog.background,
 window.dialog.message,
 window.messagedialog {
-  background-color: rgba(42, 42, 45, 0.98);
+  background-color: @sheet;
   background-image: none;
   color: @fg;
 }
@@ -169,9 +195,9 @@ messagedialog .dialog-action-box > button {
 /* ── popovers / menus ──────────────────────────────────────────────────── */
 
 popover, popover.background, menu, .menu, .context-menu {
-  background-color: @surface;
+  background-color: @sheet;
   border: 1px solid @line;
-  border-radius: 14px;
+  border-radius: 2px;
   box-shadow: none;
   padding: 6px;
   color: @fg;
@@ -179,7 +205,7 @@ popover, popover.background, menu, .menu, .context-menu {
 
 menuitem, modelbutton {
   background-color: transparent;
-  border-radius: 8px;
+  border-radius: 2px;
   min-height: 30px;
   padding: 0 8px;
   color: @fg;
@@ -207,7 +233,7 @@ switch slider {
 check, radio {
   background-color: @raised;
   border: 1px solid @line;
-  border-radius: 6px;
+  border-radius: 2px;
   color: @fg;
 }
 check:checked, radio:checked { background-color: @accent; border-color: @accent; color: @on-accent; }
@@ -227,8 +253,8 @@ scrollbar slider {
 scrollbar slider:hover { background-color: rgba(255, 255, 255, 0.40); }
 
 tooltip, tooltip.background {
-  background-color: @surface;
+  background-color: @sheet;
   border: 1px solid @line;
-  border-radius: 10px;
+  border-radius: 2px;
   color: @fg;
 }

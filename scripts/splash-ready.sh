@@ -27,6 +27,6 @@ guard::has hyprctl jq timeout || exit 1
 timeout --kill-after=0.05 0.15 hyprctl -j layers 2>/dev/null | jq -e '
   type == "object" and length > 0 and all(.[];
     [.levels[][]? | select(.w > 0 and .h > 0 and (.alpha // 1) > 0) | .namespace] as $names
-    | ($names | index("hyprpaper")) != null and ($names | index("waybar")) != null
+    | ($names | index("awww-daemon")) != null and ($names | index("waybar")) != null
   )
 ' >/dev/null 2>&1

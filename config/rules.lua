@@ -55,6 +55,10 @@ hl.window_rule({ match = { class = "^(anydesk)$", focus = false }, border_color 
 -- blur block frost the wallpaper behind the translucent surface.
 hl.window_rule({ match = { class = "^(org.kde.dolphin)$" }, opacity = "1.0 1.0" })
 
+-- Kate: same again. Its NautilusGlass Kvantum theme paints its own
+-- pure-black glass (scripts/theme-install.sh).
+hl.window_rule({ match = { class = "^(org.kde.kate)$" }, opacity = "1.0 1.0" })
+
 -- Kitty: same reasoning. The terminal draws its own glass (background_opacity
 -- plus the per-pane transparent_background_colors in apps/kitty/kitty.conf),
 -- so the compositor stays at 1.0 — otherwise the Neovim editor panes get

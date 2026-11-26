@@ -10,7 +10,7 @@ windows are hidden. A shared timer then controls every output: wait at least
 ceiling. The 180ms fade is included in the display budget. It fades the black
 background too; the window itself is transparent.
 
-Readiness means `hyprctl -j layers` contains nonzero, visible `hyprpaper` and
+Readiness means `hyprctl -j layers` contains nonzero, visible `awww-daemon` and
 `waybar` surfaces on every reported output. That is stronger than a process or
 socket existing, but does not claim to inspect the wallpaper's pixels. Each IPC
 probe is bounded, probes never overlap, and failed probes cannot extend the

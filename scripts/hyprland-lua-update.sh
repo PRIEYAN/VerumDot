@@ -24,7 +24,7 @@ HYPR_HOME=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && 
 LEGACY_DIR="$HYPR_HOME/legacy"
 LEGACY_FILES=(hyprland.conf hypr.conf workspaces.conf)
 LUA_ENTRY="$HYPR_HOME/hyprland.lua"
-STACK=(hyprland hyprlock hypridle hyprpaper hyprcursor hyprutils hyprlang aquamarine
+STACK=(hyprland hyprlock hypridle awww hyprcursor hyprutils hyprlang aquamarine
        xdg-desktop-portal-hyprland hyprpolkitagent lua)
 
 if [[ -t 1 ]]; then B=$'\e[1m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' D=$'\e[2m' N=$'\e[0m'

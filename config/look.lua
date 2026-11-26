@@ -62,6 +62,16 @@ hl.config({
         enabled = true,
     },
 
+    -- Never draw Hyprland's stock anime wallpaper or logo. They sit underneath
+    -- the wallpaper daemon and showed through whenever it was restarting,
+    -- crashed, or swapping images. Plain black is the only fallback now.
+    misc = {
+        force_default_wallpaper = 0,
+        disable_hyprland_logo   = true,
+        disable_splash_rendering = true,
+        background_color        = "rgba(000000ff)",
+    },
+
     -- Disable experimental color management to restore full physical screen
     -- brightness (prevents SDR clamping to 80 nits).
     render = {

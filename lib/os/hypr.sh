@@ -134,11 +134,6 @@ hypr::event_socket() {
   ls -1t "$dir"/*/.socket2.sock 2>/dev/null | head -n 1
 }
 
-# hypr::hyprpaper_socket — path hyprpaper listens on for this instance.
-hypr::hyprpaper_socket() {
-  printf '%s/%s/.hyprpaper.sock' "$(hypr::runtime_dir)" "${HYPRLAND_INSTANCE_SIGNATURE:-}"
-}
-
 # hypr::wait_for_socket <path> [timeout-deciseconds] — poll until a socket
 # appears. Replaces the blind `sleep 1`s that raced daemon startup.
 hypr::wait_for_socket() {

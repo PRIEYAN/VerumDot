@@ -39,7 +39,20 @@ readonly -a THEME_LINKS=(
   "kvantum/PureBlackGlass          : ${CONFIG}/Kvantum/PureBlackGlass"
   "color-schemes/PureBlack.colors  : ${SHARE}/color-schemes/PureBlack.colors"
   "icons/kora-white                : ${SHARE}/icons/kora-white"
+  # Kate: Nautilus-style glass (Kvantum theme, window colours, editor theme)
+  "kvantum/NautilusGlass               : ${CONFIG}/Kvantum/NautilusGlass"
+  "color-schemes/NautilusGlass.colors  : ${SHARE}/color-schemes/NautilusGlass.colors"
+  "kate/nautilus-glass.theme           : ${SHARE}/org.kde.syntax-highlighting/themes/nautilus-glass.theme"
 )
+
+# Qt UI fonts, matching what GTK/libadwaita (Nautilus) render with. qt6ct's
+# own font beats kdeglobals for every Qt app, so without this Kate drew its
+# whole interface in whatever qt6ct last held. Qt5 and Qt6 serialise QFont
+# differently, hence two spellings of the same fonts.
+readonly QT6_FONT_UI='"Google Sans Flex,11,-1,5,500,0,0,0,0,0,0,0,0,0,0,1,Medium"'
+readonly QT6_FONT_MONO='"JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"'
+readonly QT5_FONT_UI='"Google Sans Flex,11,-1,5,57,0,0,0,0,0,Medium"'
+readonly QT5_FONT_MONO='"JetBrainsMono Nerd Font,11,-1,5,50,0,0,0,0,0,Regular"'
 
 # link_parts <entry> — split an entry into SOURCE and TARGET, trimmed.
 link_parts() {
@@ -94,6 +107,30 @@ ICON
 }
 
 # ---------------------------------------------------------------------------
+# Kate, styled after Nautilus
+# ---------------------------------------------------------------------------
+# Kate gets its own Kvantum theme (the rest of Qt keeps PureBlackGlass), its
+# own window colour scheme — Kate applies one itself and would otherwise
+# keep whatever it last had — and a matching editor theme. The menubar folds
+# into the ☰ button and the toolbar goes icon-only, like a GNOME header bar.
+configure_kate() {
+  local katerc="${CONFIG}/katerc"
+  ini::set "${CONFIG}/Kvantum/kvantum.kvconfig" Applications NautilusGlass kate
+  ini::set "$katerc" UiSettings ColorScheme NautilusGlass
+  ini::set "$katerc" 'KTextEditor Renderer' 'Auto Color Theme Selection' false
+  ini::set "$katerc" 'KTextEditor Renderer' 'Color Theme' 'Nautilus Glass'
+  ini::set "$katerc" 'Toolbar style' ToolButtonStyle NoText
+  # Breeze's monochrome icons, which Kate's icon engine paints white; the
+  # global kora-white set gives Kate's sidebar mixed colour/dark glyphs.
+  ini::set "$katerc" Icons Theme breeze-dark
+  ini::set "$katerc" General 'Show Menu Bar' false
+  # A restored session carries its own copy of this ([MainWindow0 Settings]
+  # in the .katesession); Ctrl+M once in Kate updates that one.
+  ini::set "$katerc" MainWindow MenuBar Disabled
+  log::info 'Kate: NautilusGlass (Kvantum, colours, editor theme)'
+}
+
+# ---------------------------------------------------------------------------
 cmd_install() {
   log::info 'installing the hypr theme'
 
@@ -132,8 +169,17 @@ cmd_install() {
     ini::set "$file" Appearance custom_palette true
     ini::set "$file" Appearance style kvantum
     [[ -d $WHITE_ICONS ]] && ini::set "$file" Appearance icon_theme kora-white
+    if [[ $toolkit == qt6ct ]]; then
+      ini::set "$file" Fonts general "$QT6_FONT_UI"
+      ini::set "$file" Fonts fixed "$QT6_FONT_MONO"
+    else
+      ini::set "$file" Fonts general "$QT5_FONT_UI"
+      ini::set "$file" Fonts fixed "$QT5_FONT_MONO"
+    fi
     log::info "configured ${toolkit}"
   done
+
+  configure_kate
 
   for toolkit in gtk-3.0 gtk-4.0; do
     file="${CONFIG}/${toolkit}/settings.ini"
@@ -143,10 +189,19 @@ cmd_install() {
     ini::set "$file" Settings gtk-font-name 'Iosevka Term 10'
   done
 
+  # On Wayland GTK3 takes its theme from gsettings, not settings.ini. This is
+  # what keeps GTK3 apps (the portal file chooser included) dark now that
+  # GTK_THEME is no longer exported — see config/env.lua for why it can't be.
+  if guard::has gsettings; then
+    proc::quiet gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
+    proc::quiet gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+  fi
+
   ini::set "${CONFIG}/kdeglobals" Icons Theme kora-white
   ini::set "${CONFIG}/kdeglobals" General ColorScheme PureBlack
   ini::set "${CONFIG}/dolphinrc" UiSettings ColorScheme PureBlack
   log::info 'configured kdeglobals and dolphinrc'
+  log::info 'restart Kate to pick up its theme (Ctrl+M hides the menubar)'
 
   cat <<'NOTE'
 
@@ -164,7 +219,7 @@ cmd_uninstall() {
     link_parts "$entry"
     symlink::remove "$TARGET"
   done
-  log::info 'key edits in qt5ct/qt6ct/kdeglobals/dolphinrc were left as they are'
+  log::info 'key edits in qt5ct/qt6ct/kdeglobals/dolphinrc/katerc were left as they are'
 }
 
 declare -A COMMANDS=(

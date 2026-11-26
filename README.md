@@ -15,10 +15,6 @@ No accent rainbow. No noise. Just signal.*
 [![Arch](https://img.shields.io/badge/Arch_Linux-000000?style=for-the-badge&logo=archlinux&logoColor=white)](https://archlinux.org)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-white?style=for-the-badge&labelColor=000000)](CONTRIBUTING.md)
 
-<img src="screenshots/desktop.png" alt="VerumDot — pure black Hyprland rice with Waybar, glass windows and white typography" width="920"/>
-
-<br/>
-
 `Hyprland` · `Waybar` · `Rofi` · `Kitty` · `hyprlock` · `mako` · `PureBlackGlass`
 
 **One command installs the whole desktop.**
@@ -40,39 +36,6 @@ VerumDot strips the desktop down to what actually matters: **readability, speed,
 Black is the canvas. White is the ink. Glass is the depth — wallpaper bleeding through translucent bars, menus, and windows so the machine feels like one surface instead of a stack of chrome boxes. Every dropdown, lock screen, and tile follows the same grammar: sharp edges of meaning, soft edges of light.
 
 Portable by design. One command and VerumDot is yours — no username baked in, no scavenger hunt across `~/.config`.
-
----
-
-## Gallery
-
-<p align="center">
-  <img src="screenshots/desktop.png" alt="Clean desktop with Waybar" width="100%"/>
-  <br/><sub>Desktop — Waybar, wallpaper, Spotify now-playing</sub>
-</p>
-
-<p align="center">
-  <img src="screenshots/launcher.png" alt="Rofi app launcher" width="100%"/>
-  <br/><sub>App launcher — Rofi grid over the glass desktop</sub>
-</p>
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="screenshots/wifi-menu.png" alt="Wi-Fi dropdown"/><br/>
-      <sub>Wi-Fi menu</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="screenshots/calendar.png" alt="Calendar popup"/><br/>
-      <sub>Calendar popup</sub>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center">
-      <img src="screenshots/spotify-widget.png" alt="Spotify widget + terminal"/><br/>
-      <sub>Spotify widget · Kitty · btop — translucent tiling</sub>
-    </td>
-  </tr>
-</table>
 
 ---
 
@@ -109,7 +72,7 @@ VerumDot is a complete Arch + Hyprland environment: dark glass UI, white typogra
 | **Lock / idle** | hyprlock + hypridle |
 | **Editor** | Neovim — VS Code layout: explorer rail, tabs, docked terminal, glass panes |
 | **Theme** | PureBlackGlass (Kvantum) + matching GTK / Qt / portal |
-| **Apps** | Kitty, hyprpaper, Firefox, Nautilus |
+| **Apps** | Kitty, awww, Firefox, Nautilus |
 
 > **Note:** the `apps/eww` panels are legacy — Rofi versions replaced them. They ship for reference and are off by default.
 
@@ -461,7 +424,6 @@ VerumDot/
 ├── config/               # Lua config: settings, env, monitors, look, input, rules, binds, autostart
 ├── LUA_MIGRATION.md      # hyprlang → Lua: what changed, update/rollback command
 ├── shaders/              # GLSL brightness boost
-├── screenshots/          # gallery assets
 ├── scripts/
 │   ├── hyprland-lua-update.sh   # upgrade Hyprland + switch to the Lua config
 │   ├── wallpaper.sh

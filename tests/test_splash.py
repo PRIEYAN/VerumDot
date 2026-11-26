@@ -47,7 +47,7 @@ class SplashTests(unittest.TestCase):
         self.env['FAKE_LAYERS']=json.dumps({f'monitor-{i}': {'levels': {'0': layers}} for i,layers in enumerate(outputs)})
 
     def desktop(self):
-        return [{'namespace':name,'w':800,'h':600,'alpha':1} for name in ('hyprpaper','waybar')]
+        return [{'namespace':name,'w':800,'h':600,'alpha':1} for name in ('awww-daemon','waybar')]
 
     def test_ready_requires_both_mapped_layers_on_every_output(self):
         self.layers(self.desktop(), self.desktop())

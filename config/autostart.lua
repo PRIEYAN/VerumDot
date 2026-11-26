@@ -33,7 +33,7 @@ hl.on("hyprland.start", function()
     -- Instantly refresh the battery/charger icon on plug/unplug (pokes waybar).
     hl.exec_cmd(scripts .. "/battery-watch.sh")
     hl.exec_cmd(scripts .. "/battery-alert.sh")
-    -- Wallpaper. wallpaper.sh starts hyprpaper itself and waits for its socket.
+    -- Wallpaper. wallpaper.sh starts awww-daemon itself and waits for its IPC.
     hl.exec_cmd(scripts .. "/wallpaper.sh init")
     -- hypridle daemon for locking and sleep management.
     hl.exec_cmd("hypridle")

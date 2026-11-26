@@ -30,7 +30,7 @@ cmd_get()  { wallpaper::current; echo; }
 cmd_list() { wallpaper::list; }
 
 declare -A COMMANDS=(
-  [init]="cmd_init|start hyprpaper and restore both wallpapers (session start)"
+  [init]="cmd_init|start awww-daemon and restore both wallpapers (session start)"
   [set]="cmd_set|<image>  set the desktop wallpaper"
   [set-lock]="cmd_set_lock|<image>  pin the lock screen wallpaper"
   [get]="cmd_get|print the current desktop wallpaper"

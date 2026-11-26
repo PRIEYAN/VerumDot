@@ -58,7 +58,7 @@ paths::script() { printf '%s/%s' "$HYPR_SCRIPTS" "$1"; }
 readonly HYPR_WALLPAPER_DIR="${HYPR_WALLPAPER_DIR:-${HOME}/Pictures/Wallpapers}"
 readonly HYPR_WALLPAPER_DEFAULT="${HYPR_WALLPAPER_DEFAULT:-${HYPR_WALLPAPER_DIR}/suf.png}"
 
-# Stable symlinks other tools (hyprlock, hyprpaper) read. They are per-machine
+# Stable symlinks other tools (hyprlock) read. They are per-machine
 # runtime state and are deliberately not tracked by git. Stored in assets folder.
 readonly HYPR_WALLPAPER_LINK="${HYPR_HOME}/assets/current-wallpaper"
 readonly HYPR_LOCK_WALLPAPER_LINK="${HYPR_HOME}/assets/lock-wallpaper"

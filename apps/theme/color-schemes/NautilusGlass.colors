@@ -1,0 +1,141 @@
+# NautilusGlass — Kate's window colour scheme (Settings ▸ Window Color Scheme).
+# Pure black, white text, selection inverted to white with black text.
+# Linked to ~/.local/share/color-schemes/ by scripts/theme-install.sh.
+#
+# The glass itself is painted by the NautilusGlass Kvantum theme and by the
+# editor theme (apps/theme/kate/nautilus-glass.theme); this scheme has to stay
+# out of its way, which is why several backgrounds are fully clear:
+#   - Window / View / Header at alpha 0: a translucent tint here is drawn ON
+#     TOP of Kvantum's window glass, so every panel came out darker than the
+#     rest.
+#   - Button at alpha 0 with a BLACK RGB: KColorScheme derives
+#     Light/Midlight/Mid from the Button colour and drops its alpha, and the
+#     checked left-sidebar button is filled with that shade. Black gives a
+#     dark-grey tile; a white Button colour gave an opaque white tile that
+#     swallowed the (white) icon. KMultiTabBar always asks for the icon's
+#     normal variant, so a checked icon can't be flipped to black.
+
+[ColorEffects:Disabled]
+Color=56,56,56
+ColorAmount=0
+ColorEffect=0
+ContrastAmount=0.65
+ContrastEffect=1
+IntensityAmount=0.1
+IntensityEffect=2
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=false
+Enable=false
+
+[Colors:Window]
+BackgroundNormal=30,30,30,0
+BackgroundAlternate=255,255,255,10
+ForegroundNormal=255,255,255,242
+ForegroundActive=255,255,255
+ForegroundInactive=255,255,255,179
+ForegroundLink=153,193,241
+ForegroundVisited=220,138,221
+ForegroundNegative=255,105,97
+ForegroundNeutral=255,190,111
+ForegroundPositive=143,240,164
+DecorationFocus=255,255,255
+DecorationHover=255,255,255,46
+
+[Colors:View]
+BackgroundNormal=0,0,0,0
+BackgroundAlternate=255,255,255,8
+ForegroundNormal=255,255,255,242
+ForegroundActive=255,255,255
+ForegroundInactive=255,255,255,179
+ForegroundLink=153,193,241
+ForegroundVisited=220,138,221
+ForegroundNegative=255,105,97
+ForegroundNeutral=255,190,111
+ForegroundPositive=143,240,164
+DecorationFocus=255,255,255
+DecorationHover=255,255,255,46
+
+[Colors:Button]
+BackgroundNormal=0,0,0,0
+BackgroundAlternate=0,0,0,0
+ForegroundNormal=255,255,255,242
+ForegroundActive=255,255,255
+ForegroundInactive=255,255,255,179
+ForegroundLink=153,193,241
+ForegroundVisited=220,138,221
+ForegroundNegative=255,105,97
+ForegroundNeutral=255,190,111
+ForegroundPositive=143,240,164
+DecorationFocus=255,255,255
+DecorationHover=255,255,255,46
+
+[Colors:Selection]
+BackgroundNormal=255,255,255,235
+BackgroundAlternate=255,255,255,200
+ForegroundNormal=0,0,0
+ForegroundActive=0,0,0
+ForegroundInactive=40,40,40
+ForegroundLink=0,0,0
+ForegroundVisited=40,40,40
+ForegroundNegative=150,20,20
+ForegroundNeutral=120,70,0
+ForegroundPositive=0,100,40
+DecorationFocus=255,255,255
+DecorationHover=255,255,255
+
+[Colors:Tooltip]
+BackgroundNormal=0,0,0
+BackgroundAlternate=10,10,10
+ForegroundNormal=255,255,255,242
+ForegroundActive=255,255,255
+ForegroundInactive=255,255,255,179
+ForegroundLink=153,193,241
+ForegroundVisited=220,138,221
+ForegroundNegative=255,105,97
+ForegroundNeutral=255,190,111
+ForegroundPositive=143,240,164
+DecorationFocus=255,255,255
+DecorationHover=255,255,255,46
+
+[Colors:Complementary]
+BackgroundNormal=30,30,30,0
+BackgroundAlternate=255,255,255,10
+ForegroundNormal=255,255,255,242
+ForegroundActive=255,255,255
+ForegroundInactive=255,255,255,179
+ForegroundLink=153,193,241
+ForegroundVisited=220,138,221
+ForegroundNegative=255,105,97
+ForegroundNeutral=255,190,111
+ForegroundPositive=143,240,164
+DecorationFocus=255,255,255
+DecorationHover=255,255,255,46
+
+[Colors:Header]
+BackgroundNormal=0,0,0,0
+BackgroundAlternate=0,0,0,0
+ForegroundNormal=255,255,255,242
+ForegroundActive=255,255,255
+ForegroundInactive=255,255,255,179
+ForegroundLink=153,193,241
+ForegroundVisited=220,138,221
+ForegroundNegative=255,105,97
+ForegroundNeutral=255,190,111
+ForegroundPositive=143,240,164
+DecorationFocus=255,255,255
+DecorationHover=255,255,255,46
+
+[General]
+ColorScheme=NautilusGlass
+Name=Nautilus Glass
+shadeSortColumn=false
+
+[KDE]
+contrast=0
+
+[WM]
+activeBackground=0,0,0
+activeForeground=255,255,255
+inactiveBackground=0,0,0
+inactiveForeground=200,200,200

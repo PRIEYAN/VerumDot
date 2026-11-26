@@ -63,31 +63,52 @@ wallpaper::set_lock() {
   ln -sfn -- "$image" "$HYPR_LOCK_WALLPAPER_LINK"
 }
 
-# wallpaper::_push <image> — hand it to hyprpaper on every monitor.
+# wallpaper::_push <image> [transition] — hand it to awww on every output.
 #
-# hyprpaper 0.8+ unified its IPC: `wallpaper` loads the image itself, and a
-# separate `preload` is now rejected as an invalid request.
+# awww keeps the old image on screen and cross-fades into the new one, so a
+# change never exposes the compositor background underneath. (hyprpaper tore
+# its surface down per change, which is what flashed Hyprland's stock
+# wallpaper, and it depends on the hyprtoolkit/hyprgraphics stack, which broke
+# hyprpaper outright when libjxl was bumped.)
+readonly WALLPAPER_TRANSITION_DURATION=0.7
 wallpaper::_push() {
-  local image=$1 monitor
-  while read -r monitor; do
-    [[ -n $monitor ]] && proc::quiet hyprctl hyprpaper wallpaper "${monitor},${image}"
-  done < <(hypr::monitors)
+  # `random` picks a different effect (fade, wipe, wave, grow, outer, …) per change.
+  local image=$1 transition=${2:-random}
+  proc::quiet awww img "$image" \
+    --resize crop \
+    --transition-type "$transition" \
+    --transition-duration "$WALLPAPER_TRANSITION_DURATION" \
+    --transition-fps 60 \
+    --transition-bezier .22,1,.36,1 \
+    || log::warn "awww could not set $image"
 }
 
 # wallpaper::init — called once at session start.
 wallpaper::init() {
   wallpaper::_ensure_daemon
-  wallpaper::set "$(wallpaper::current)"
+  local image; image=$(wallpaper::current)
+  state::set "$WALLPAPER_KEY" "$image"
+  ln -sfn -- "$image" "$HYPR_WALLPAPER_LINK"
+  # No transition at login: the splash is covering the screen, and fading in
+  # from black would only delay the moment the desktop looks finished.
+  wallpaper::_push "$image" none
   # Restore the lock screen's own choice, or point it at the desktop
   # wallpaper, so hyprlock never falls back to a flat colour.
   ln -sfn -- "$(wallpaper::lock_current)" "$HYPR_LOCK_WALLPAPER_LINK"
 }
 
+wallpaper::_daemon_ready() { awww query >/dev/null 2>&1; }
+
 wallpaper::_ensure_daemon() {
-  pgrep -x hyprpaper >/dev/null 2>&1 && return 0
-  hyprpaper >/dev/null 2>&1 &
-  # Wait for the IPC socket rather than sleeping blindly, so the first
-  # `wallpaper` call cannot race the daemon's startup.
-  hypr::wait_for_socket "$(hypr::hyprpaper_socket)" 50 \
-    || log::warn "hyprpaper did not come up in time"
+  wallpaper::_daemon_ready && return 0
+  pgrep -x awww-daemon >/dev/null 2>&1 || setsid -f awww-daemon >/dev/null 2>&1
+  # Poll the daemon's IPC rather than sleeping blindly, so the first `img`
+  # call cannot race its startup.
+  local attempts=50
+  while (( attempts-- > 0 )); do
+    wallpaper::_daemon_ready && return 0
+    sleep 0.1
+  done
+  log::warn "awww-daemon did not come up in time"
+  return 1
 }
