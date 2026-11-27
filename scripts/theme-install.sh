@@ -33,6 +33,8 @@ readonly WHITE_ICONS="${HYPR_THEME}/icons/kora-white"
 readonly -a THEME_LINKS=(
   "gtk-3.0/gtk.css                 : ${CONFIG}/gtk-3.0/gtk.css"
   "gtk-4.0/gtk.css                 : ${CONFIG}/gtk-4.0/gtk.css"
+  "wxgtk/playonlinux4              : ${HOME}/.local/bin/playonlinux4"
+  "wxgtk/playonlinux4.desktop      : ${SHARE}/applications/playonlinux4.desktop"
   "portal/portals.conf             : ${CONFIG}/xdg-desktop-portal/portals.conf"
   "qt/PureBlack.conf               : ${CONFIG}/qt5ct/colors/PureBlack.conf"
   "qt/PureBlack.conf               : ${CONFIG}/qt6ct/colors/PureBlack.conf"
@@ -139,6 +141,8 @@ cmd_install() {
   local entry SOURCE TARGET
   for entry in "${THEME_LINKS[@]}"; do
     link_parts "$entry"
+    # This compatibility launcher is optional, just like PlayOnLinux itself.
+    [[ $SOURCE == "${HYPR_THEME}/wxgtk/"* && ! -x /usr/bin/playonlinux4 ]] && continue
     # The icon theme is only linked when it was actually built.
     [[ -e $SOURCE ]] || { log::warn "skipping absent source ${SOURCE}"; continue; }
     if [[ -L "$TARGET" && "$(readlink -- "$TARGET")" == "$SOURCE" ]]; then

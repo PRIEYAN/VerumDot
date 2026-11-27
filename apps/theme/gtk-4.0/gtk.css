@@ -20,6 +20,12 @@
    wallpaper, so they are near-opaque black. Anything selected is a solid
    white fill with black content. Every corner is 2px. */
 
+/* GTK 4.24 uses ext-background-effect-v1. Request blur explicitly; merely
+   making the background translucent no longer enables compositor blur. */
+window, popover, tooltip {
+  backdrop-filter: blur(20px);
+}
+
 :root {
   --window-radius: 2px;
 
@@ -63,9 +69,9 @@
   --thumbnail-bg-color: rgba(255, 255, 255, 0.06);
   --thumbnail-fg-color: rgba(255, 255, 255, 0.95);
 
-  --dialog-bg-color: rgba(8, 8, 8, 0.97);
+  --dialog-bg-color: rgba(0, 0, 0, 0.97);
   --dialog-fg-color: rgba(255, 255, 255, 0.95);
-  --popover-bg-color: rgba(8, 8, 8, 0.97);
+  --popover-bg-color: rgba(0, 0, 0, 0.97);
   --popover-fg-color: rgba(255, 255, 255, 0.95);
   --popover-shade-color: rgba(0, 0, 0, 0.40);
 }

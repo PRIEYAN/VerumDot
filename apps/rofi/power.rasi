@@ -8,7 +8,7 @@ configuration {
 }
 
 * {
-    bg-color:            #000000;
+    bg-color:            rgba(0, 0, 0, 0.60);
     bg-selected:         rgba(255, 255, 255, 0.28);
     fg-color:            rgba(255, 255, 255, 0.95);
     accent-color:        #ffffff;

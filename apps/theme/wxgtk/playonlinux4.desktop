@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=PlayOnLinux 4
+Comment=Front-end application for the wine
+Type=Application
+# Use the wrapper explicitly: GUI launchers may omit ~/.local/bin from PATH.
+Exec=/bin/sh -c "exec \\"\\$HOME/.config/hypr/apps/theme/wxgtk/playonlinux4\\" \\"\\$@\\"" sh
+Icon=playonlinux4
+Categories=Utility;Emulator;
+PrefersNonDefaultGPU=true

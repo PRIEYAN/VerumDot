@@ -1,14 +1,16 @@
 -- Look and feel: borders, gaps, glass, animations.
 
 -- Minimal, barely-there glass edges. waybar is docked to the top edge; gaps_out
--- keeps a 4px seam between it and the windows below.
+-- keeps a 2px seam between it and the windows below.
+local vertical_gap = 2  -- same clear space below Waybar and above the bottom edge
+
 hl.config({
     general = {
-        gaps_in     = 2,   -- per window, so 4px between two windows (matches the seam under the bar)
+        gaps_in     = 2,   -- per window, so 4px between two tiled windows
         -- No outer gap at the sides, so window borders sit on the screen
-        -- edge in line with the waybar's left/right outline; 4px top and
+        -- edge in line with the waybar's left/right outline; 2px top and
         -- bottom keep the seam under the bar.
-        gaps_out    = { top = 4, right = 0, bottom = 4, left = 0 },
+        gaps_out    = { top = vertical_gap, right = 0, bottom = vertical_gap, left = 0 },
         border_size = 1,
         -- Same grey the waybar outline shows. The bar is a 0.7px #888888 line,
         -- which antialiases to #646464 on screen; window borders are whole
@@ -32,6 +34,9 @@ hl.config({
             new_optimizations = true,
             xray              = false,
             ignore_opacity    = true,
+            -- GTK menus, combo dropdowns and tooltips use popup surfaces.
+            popups            = true,
+            popups_ignorealpha = 0.2,
             -- Vibrancy: pull a little saturation and light out of what sits
             -- behind the glass, the way macOS materials do.
             vibrancy          = 0.20,

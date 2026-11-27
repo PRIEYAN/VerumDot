@@ -1,5 +1,17 @@
 -- Window rules for application placement and opacity.
 
+-- Bar and dropdowns use the same blur kernel as the GTK windows. Quickshell
+-- panels have fullscreen transparent click catchers: ignore those pixels so
+-- only visible black cards get frosted. Xray uses the same wallpaper
+-- backdrop as Nautilus, avoiding a second dark tint from windows below.
+hl.layer_rule({
+    match = { namespace = "^(waybar|rofi|hypr-controlcenter|hypr-spotify|hypr-launcher|hypr-keybinds|notifications)$" },
+    blur = true,
+    blur_popups = true,
+    ignore_alpha = 0.05,
+    xray = true,
+})
+
 -- A floating "Center" popup pinned under the bar. `move` takes monitor-local
 -- expressions: `monitor_w-window_w-10` is the old `100%-w-10` (right edge,
 -- 10px in). Matched on class, and on title where the app sets one.
@@ -54,6 +66,18 @@ hl.window_rule({ match = { class = "^(anydesk)$", focus = false }, border_color 
 -- compositor opacity at 1.0 so it isn't dimmed twice, and let the global
 -- blur block frost the wallpaper behind the translucent surface.
 hl.window_rule({ match = { class = "^(org.kde.dolphin)$" }, opacity = "1.0 1.0" })
+
+-- Nautilus paints translucent black in GTK CSS. Keep text and icons opaque;
+-- only the background should reveal the compositor blur.
+hl.window_rule({ match = { class = "^(org.gnome.Nautilus)$" }, opacity = "1.0 override 1.0 override" })
+
+-- wxGTK draws some panels directly into opaque native buffers. Its scoped
+-- launcher maps their colours to black/white; compositor alpha supplies
+-- glass consistently for main windows, child dialogs and message boxes.
+hl.window_rule({
+    match = { class = "^(PlayOnLinux|mainwindow\\.py)$" },
+    opacity = "0.88 override 0.88 override 1.0 override",
+})
 
 -- Kate: same again. Its NautilusGlass Kvantum theme paints its own
 -- pure-black glass (scripts/theme-install.sh).

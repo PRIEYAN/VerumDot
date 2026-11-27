@@ -23,8 +23,8 @@ import Quickshell
 
 Singleton {
     // ---- material ----------------------------------------------------
-    // Solid black outer panels; inner cards retain their raised material.
-    readonly property color glass: "#000000"
+    // Nautilus window material: 60% black, shared by Waybar and Rofi.
+    readonly property color glass: Qt.rgba(0, 0, 0, 0.60)
     readonly property color edge: Qt.rgba(1, 1, 1, 0.18)
 
     // Cards layered on the glass use the 12% white "raised" material.

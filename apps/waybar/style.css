@@ -1,4 +1,5 @@
-/* Waybar — solid black menu bar. */
+/* Waybar — black glass, matching Nautilus and the bar popups. */
+@define-color bar_glass rgba(0, 0, 0, 0.60);
 
 /* Icons must come from a Nerd Font *Propo* variant. The plain "Nerd Font"
    variant draws icons ~16px wide but reserves only one 9px cell, so the
@@ -23,7 +24,7 @@
    light grey. 0.7px is a hairline: at scale 1 GTK antialiases it into one
    pixel row at ~70% coverage, so it reads finer than a hard 1px line. */
 window#waybar {
-  background: #000000;
+  background: @bar_glass;
   border: 0.7px solid #888888;
   border-radius: 0;
   color: rgba(255, 255, 255, 0.95);
@@ -31,8 +32,9 @@ window#waybar {
 
 /* ── tooltips ────────────────────────────────────────────────────────────── */
 
-tooltip {
-  background: #000000;
+tooltip, tooltip.background, window.tooltip,
+menu, menu.background, popover, popover.background {
+  background: @bar_glass;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 12px;
 }
@@ -211,3 +213,9 @@ tooltip label {
 #custom-power:hover { color: rgba(255, 105, 97, 0.95); background: rgba(255, 255, 255, 0.08); }
 
 #custom-stay_awake.unavailable { color: rgba(255, 255, 255, 0.40); }
+
+/* Menu selection must invert descendants too: the base rule sets their colour. */
+menuitem:hover, menuitem:hover label, menuitem:hover image {
+  background-color: #ffffff;
+  color: #000000;
+}

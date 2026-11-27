@@ -4,7 +4,7 @@
 
 sort=-time
 layer=overlay
-background-color=#000000d9
+background-color=#00000099
 text-color=#ffffff
 border-color=#ffffff1f
 border-radius=8
@@ -31,8 +31,8 @@ border-color=#ffffff2e
 text-color=#ffffff
 
 [urgency=critical]
-background-color=#ffffff
-text-color=#000000
+background-color=#00000099
+text-color=#ffffff
 border-color=#ffffff
 default-timeout=0
 

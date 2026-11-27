@@ -2,9 +2,9 @@ configuration {
   show-icons: false;
 }
 
-/* Solid black panel, same tokens as the other menus. */
+/* Black glass panel, matching Waybar and the other menus. */
 * {
-  bg: #000000;
+  bg: rgba(0, 0, 0, 0.60);
   bg-alt: rgba(255, 255, 255, 0.12);
   fg: rgba(255, 255, 255, 0.95);
   muted: rgba(255, 255, 255, 0.45);

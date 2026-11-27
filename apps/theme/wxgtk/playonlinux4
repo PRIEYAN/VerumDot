@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+launcher_dir=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
+exec "${launcher_dir}/../../../scripts/wxgtk-glass-launch.sh" /usr/bin/playonlinux4 "$@"

@@ -449,6 +449,7 @@ VerumDot/
 
 - **Wallpapers** — `~/Pictures/Wallpapers/`; desktop/lock images are linked as `assets/current-wallpaper` and `assets/lock-wallpaper`
 - **Theme refresh** — `~/.config/hypr/scripts/theme-install.sh`
+- **Legacy GTK glass** — GTK3 panels, menus, tooltips and dialogs share `apps/theme/gtk-3.0/gtk.css`. When PlayOnLinux 4 is installed, theme setup adds a scoped wxGTK launcher in `~/.local/bin/playonlinux4`: its custom-painted panels, HTML descriptions and dock headers use the same palette. Other legacy wxPython apps can opt in with `scripts/wxgtk-glass-launch.sh <command>`. Live widget checks: `python tests/gtk_theme_probe.py` and `python tests/wxgtk_theme_probe.py`.
 - **Neovim glass** — the panes are painted by `apps/nvim/lua/verum/palette.lua` and made see-through by `transparent_background_colors` in `apps/kitty/kitty.conf`; the two lists must match, or a pane goes opaque. `setup.sh --no-nvim` skips the overlay entirely
 - **Glass Spotify** — window opacity rule in `config/rules.lua`; quickshell dropdown via Waybar click
 - **NVIDIA / lid** — comments in `config/env.lua`, `config/binds.lua` and `apps/hypridle/hypridle.conf`

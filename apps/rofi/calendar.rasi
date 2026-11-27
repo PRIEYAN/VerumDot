@@ -9,7 +9,7 @@ configuration {
 }
 
 * {
-    surface:            #000000;
+    surface:            rgba(0, 0, 0, 0.60);
     raised:             rgba(255, 255, 255, 0.12);
     line:               rgba(255, 255, 255, 0.18);
     hover:              rgba(255, 255, 255, 0.08);

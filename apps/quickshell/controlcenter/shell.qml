@@ -49,8 +49,8 @@ ShellRoot {
     readonly property int hotSize: 12
 
     // ---- panel material ----
-    // Match the waybar's solid black; tiles keep their raised material.
-    readonly property color glass: "#000000"
+    // Use the shared black glass material for every page.
+    readonly property color glass: Theme.glass
     readonly property color edge: Theme.edge
     readonly property color tileOff: Theme.tileOff
     readonly property color trackOff: Theme.trackOff

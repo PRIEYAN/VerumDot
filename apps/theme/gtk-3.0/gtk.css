@@ -1,260 +1,203 @@
-/* Pure-black glass for GTK3 apps: the portal file chooser (every "Open…" /
-   "Save as…" picker goes through xdg-desktop-portal-gtk, which is GTK3),
-   nm-connection-editor, blueman. Same look as gtk-4.0/gtk.css: black glass
-   frosted by Hyprland's blur, 2px corners, selection inverted to white with
-   black text. Symlinked to ~/.config/gtk-3.0/gtk.css.
+/* Black glass for GTK3, including wxGTK's generic `widget` panels.
+ * Adwaita-dark supplies geometry and accessibility behaviour; this sheet
+ * supplies surfaces and states. Application-provided white panels and black
+ * labels must be overridden TOGETHER. Labels inherit so selected/checked
+ * controls can invert their contents without white-on-white text.
+ * No padding, minimum-size or font overrides: legacy fixed layouts need
+ * their original metrics. */
+@define-color glass rgba(0, 0, 0, 0.68);
+@define-color dialog_glass rgba(0, 0, 0, 0.82);
+@define-color popup_glass rgba(0, 0, 0, 0.94);
+@define-color fg #f2f2f2;
+@define-color dim_fg rgba(255, 255, 255, 0.40);
+@define-color raised rgba(255, 255, 255, 0.08);
+@define-color hovered rgba(255, 255, 255, 0.14);
+@define-color line rgba(255, 255, 255, 0.16);
 
-   As in the GTK4 sheet, header controls are pinned to a single height so a
-   button-heavy header cannot grow taller than a sparse one beside it. */
-
-@define-color surface   rgba(0, 0, 0, 0.60);
-/* Popovers, menus, tooltips and message dialogs float over other content,
-   not the wallpaper, so they are near-opaque. */
-@define-color sheet     rgba(8, 8, 8, 0.97);
-@define-color raised    rgba(255, 255, 255, 0.08);
-@define-color line      rgba(255, 255, 255, 0.14);
-@define-color hoverbg   rgba(255, 255, 255, 0.08);
-@define-color activebg  rgba(255, 255, 255, 0.15);
-@define-color fg        rgba(255, 255, 255, 0.95);
-@define-color fg2       rgba(255, 255, 255, 0.70);
-/* A white accent: anything filled with it inverts its text to black. */
-@define-color accent    #ffffff;
-@define-color on-accent #000000;
-
-/* Adwaita-dark's own named colours, so widgets this sheet doesn't restyle
-   (the file chooser's list, spin buttons, …) select white-on-black too. */
+@define-color theme_bg_color #000000;
+@define-color theme_fg_color @fg;
+@define-color theme_base_color #000000;
+@define-color theme_text_color @fg;
+@define-color theme_unfocused_bg_color #000000;
+@define-color theme_unfocused_fg_color @fg;
+@define-color theme_unfocused_base_color #000000;
+@define-color theme_unfocused_text_color @fg;
 @define-color theme_selected_bg_color #ffffff;
 @define-color theme_selected_fg_color #000000;
 @define-color theme_unfocused_selected_bg_color #e6e6e6;
 @define-color theme_unfocused_selected_fg_color #000000;
-@define-color theme_bg_color #000000;
-@define-color theme_base_color #000000;
+@define-color insensitive_bg_color #000000;
+@define-color insensitive_fg_color @dim_fg;
+@define-color insensitive_base_color #000000;
+@define-color unfocused_insensitive_color @dim_fg;
+@define-color borders @line;
+@define-color unfocused_borders @line;
+@define-color content_view_bg #000000;
+@define-color text_view_bg #000000;
+@define-color link_color @fg;
+@define-color link_visited_color @fg;
+@define-color selected_bg_color #ffffff;
+@define-color selected_fg_color #000000;
+@define-color bg_color #000000;
+@define-color fg_color @fg;
+@define-color base_color #000000;
+@define-color text_color @fg;
 
-window,
-window.background,
-window.background.csd,
-dialog,
-dialog.background {
-  border-radius: 2px;
-  background-color: @surface;
+/* One translucent surface per window; child panels reveal that surface. */
+window, window.background, window.background:backdrop {
+  background-color: @glass;
   background-image: none;
   color: @fg;
 }
+window.dialog, dialog.background, messagedialog.background,
+filechooserdialog.background {
+  background-color: @dialog_glass;
+  background-image: none;
+  color: @fg;
+}
+decoration {
+  background-color: transparent;
+  border-radius: 2px;
+  box-shadow: none;
+}
 
-decoration { border-radius: 2px; box-shadow: none; background-color: transparent; }
-
-*, label, image { color: @fg; }
-
-/* ── header bars ───────────────────────────────────────────────────────── */
-
-headerbar,
-.titlebar {
-  min-height: 46px;
-  padding: 0 6px;
+/* wxPanel/wxWindow use the CSS node `widget`. wx labels sometimes also
+ * have their own white background, so neutralise both parts of the pair. */
+widget, box, grid, paned, stack, viewport, scrolledwindow, eventbox, fixed,
+notebook, notebook > stack, frame, frame > border,
+label, image {
   background-color: transparent;
   background-image: none;
+  color: inherit;
+}
+label, image { text-shadow: none; -gtk-icon-shadow: none; }
+
+headerbar, .titlebar, toolbar, .toolbar, menubar, .menubar,
+notebook > header, statusbar, actionbar {
+  background-color: transparent;
+  background-image: none;
+  color: @fg;
   box-shadow: none;
-  border-radius: 0;
-  border-bottom: 1px solid @line;
+}
+
+/* Lists, text areas and the file chooser share the window's glass. */
+.view, treeview.view, iconview, textview, textview text,
+list, row, flowbox, flowboxchild {
+  background-color: transparent;
+  background-image: none;
   color: @fg;
 }
-
-headerbar .title { font-weight: 600; color: @fg; }
-headerbar .subtitle { color: @fg2; }
-
-headerbar button,
-headerbar entry {
-  min-height: 30px;
-  margin: 0 2px;
+.sidebar, placessidebar { background-color: rgba(0, 0, 0, 0.12); color: @fg; }
+row:hover, flowboxchild:hover { background-color: @raised; }
+row:selected, row:selected:backdrop,
+.view:selected, .view:selected:backdrop,
+treeview.view:selected, treeview.view:selected:backdrop,
+iconview:selected, flowboxchild:selected,
+selection, entry selection, textview text selection {
+  background-color: #ffffff;
   background-image: none;
+  color: #000000;
 }
+/* A label rule with a fixed foreground would defeat this inheritance. */
+row:selected label, row:selected image,
+flowboxchild:selected label, flowboxchild:selected image { color: #000000; }
 
-/* ── buttons ───────────────────────────────────────────────────────────── */
-
-button {
+/* Buttons, entries and native combo boxes. Preserve Adwaita's sizes. */
+button, button:backdrop, combobox button {
   background-color: @raised;
   background-image: none;
-  border: none;
-  border-radius: 2px;
   color: @fg;
+  border-color: @line;
+  border-radius: 2px;
   text-shadow: none;
   box-shadow: none;
-  min-height: 30px;
-  padding: 0 10px;
-  transition: background-color 150ms ease;
 }
-
-button:hover   { background-color: @activebg; }
-button:active,
-button:checked { background-color: rgba(255, 255, 255, 0.22); }
-button:disabled { background-color: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.35); }
-
-button.flat, toolbar button, .toolbar button, toolbutton button {
-  background-color: transparent;
-  border: none;
-  box-shadow: none;
-}
-button.flat:hover, toolbar button:hover, .toolbar button:hover { background-color: @hoverbg; }
-
-button.suggested-action { background-color: @accent; color: @on-accent; border: none; }
-button.suggested-action:hover { background-color: shade(@accent, 0.88); }
-button.suggested-action label { color: @on-accent; }
-button.destructive-action { background-color: rgba(255, 105, 97, 0.85); color: #ffffff; }
-
-/* ── entries ───────────────────────────────────────────────────────────── */
-
-entry, entry.search, searchbar entry {
-  background-color: @raised;
-  background-image: none;
-  border: none;
-  border-radius: 2px;
-  min-height: 30px;
-  padding: 0 10px;
-  color: @fg;
-  box-shadow: none;
-}
-entry:focus { box-shadow: inset 0 0 0 1px @accent; }
-
-/* ── surfaces ──────────────────────────────────────────────────────────── */
-
-toolbar, .toolbar, menubar, .menubar,
-treeview, treeview header, treeview header button,
-list, scrolledwindow, stack, box, grid, paned, viewport,
-notebook, notebook header, .view {
-  background-color: transparent;
-  background-image: none;
-  color: @fg;
-}
-
-.sidebar, placessidebar { background-color: rgba(255, 255, 255, 0.04); color: @fg; }
-
-list row, .sidebar row {
-  border-radius: 2px;
-  margin: 1px 6px;
-  min-height: 32px;
-  color: @fg;
-}
-row:hover    { background-color: @hoverbg; }
-row:selected { background-color: rgba(255, 255, 255, 0.92); color: #000000; }
-
-treeview:selected, treeview.view:selected { background-color: rgba(255, 255, 255, 0.92); color: #000000; }
-
-/* The file chooser's places sidebar selects with Adwaita's own, more
-   specific rule; name it so it inverts like every other selection. */
-placessidebar row:selected,
-.sidebar row:selected,
-placessidebar row:selected:backdrop,
-.sidebar row:selected:backdrop { background-color: rgba(255, 255, 255, 0.92); }
-placessidebar row:selected label,
-placessidebar row:selected image,
-.sidebar row:selected label,
-.sidebar row:selected image { color: #000000; }
-
-/* A selected row is a solid white fill, so everything inside it has to invert
-   to black. The rules above set `color` on `*`, `label` and `image` directly,
-   which beats plain inheritance from the row — so the descendants have to be
-   named explicitly here rather than relying on `row:selected { color }`. */
-row:selected,
-row:selected label,
-row:selected image,
-row:selected box,
-row:selected > *,
-treeview:selected,
-treeview.view:selected,
-treeview:selected label,
-treeview.view:selected label { color: #000000; }
-
-
-separator { background-color: @line; min-width: 1px; min-height: 1px; }
-
-/* ── dialogs ───────────────────────────────────────────────────────────── */
-/* GtkMessageDialog carries a more specific selector than the plain `window`
-   rule above, so its background has to be named explicitly or it stays light
-   while the global label rule paints the text white. */
-messagedialog.background,
-window.dialog.message,
-window.messagedialog {
-  background-color: @sheet;
-  background-image: none;
-  color: @fg;
-}
-
-messagedialog label,
-window.dialog.message label { color: @fg; }
-
-.dialog-action-area > button,
-messagedialog .dialog-action-box > button {
-  background-color: transparent;
-  background-image: none;
-  color: @fg;
-}
-.dialog-action-area > button:hover { background-color: @hoverbg; }
-.dialog-action-area > button.destructive-action { color: #FF6961; }
-
-
-/* ── popovers / menus ──────────────────────────────────────────────────── */
-
-popover, popover.background, menu, .menu, .context-menu {
-  background-color: @sheet;
-  border: 1px solid @line;
-  border-radius: 2px;
-  box-shadow: none;
-  padding: 6px;
-  color: @fg;
-}
-
-menuitem, modelbutton {
-  background-color: transparent;
-  border-radius: 2px;
-  min-height: 30px;
-  padding: 0 8px;
-  color: @fg;
-}
-menuitem:hover, modelbutton:hover { background-color: @hoverbg; }
-
-/* ── controls ──────────────────────────────────────────────────────────── */
-
-switch {
-  background-color: rgba(255, 255, 255, 0.18);
-  border: none;
-  border-radius: 999px;
-  min-width: 40px;
-  min-height: 22px;
-}
-switch:checked { background-color: @accent; }
-switch slider {
+button:hover { background-color: @hovered; }
+button:active, button:checked, button.suggested-action {
   background-color: #ffffff;
-  border: none;
-  border-radius: 999px;
-  min-width: 18px;
-  min-height: 18px;
+  background-image: none;
+  color: #000000;
 }
+button:disabled, button:disabled:backdrop {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: @dim_fg;
+}
+button.flat, toolbar button, .toolbar button, menubar > menuitem {
+  background-color: transparent;
+}
+button.flat:hover, toolbar button:hover, .toolbar button:hover {
+  background-color: @hovered;
+}
+button.flat:checked { background-color: #ffffff; color: #000000; }
+button:link, button:visited, link, link:visited { color: @fg; }
+button:link:disabled { color: @dim_fg; }
 
-check, radio {
+entry, entry:backdrop, spinbutton, spinbutton:backdrop, searchbar {
   background-color: @raised;
-  border: 1px solid @line;
-  border-radius: 2px;
+  background-image: none;
   color: @fg;
-}
-check:checked, radio:checked { background-color: @accent; border-color: @accent; color: @on-accent; }
-
-scale trough { background-color: rgba(255, 255, 255, 0.18); border-radius: 999px; min-height: 5px; }
-scale highlight { background-color: @fg; border-radius: 999px; }
-scale slider { background-color: #ffffff; border: none; border-radius: 999px; min-width: 16px; min-height: 16px; }
-
-scrollbar { background-color: transparent; border: none; }
-scrollbar slider {
-  background-color: rgba(255, 255, 255, 0.25);
-  border: none;
-  border-radius: 999px;
-  min-width: 7px;
-  min-height: 7px;
-}
-scrollbar slider:hover { background-color: rgba(255, 255, 255, 0.40); }
-
-tooltip, tooltip.background {
-  background-color: @sheet;
-  border: 1px solid @line;
+  border-color: @line;
   border-radius: 2px;
-  color: @fg;
+  box-shadow: none;
+  caret-color: @fg;
 }
+entry:focus, spinbutton:focus { border-color: #ffffff; }
+entry:disabled, spinbutton:disabled { color: @dim_fg; }
+
+/* Context menus, combo dropdowns, popovers and tooltips all need their
+ * own dark surface: they float over other windows rather than wallpaper. */
+menu, menu.background, .menu, .context-menu,
+popover, popover.background,
+tooltip, tooltip.background, window.tooltip {
+  background-color: @popup_glass;
+  background-image: none;
+  color: @fg;
+  border-color: @line;
+  border-radius: 2px;
+  text-shadow: none;
+}
+menuitem, modelbutton, notebook tab {
+  background-color: transparent;
+  background-image: none;
+  color: @fg;
+  text-shadow: none;
+}
+menuitem:hover, modelbutton:hover, modelbutton:selected {
+  background-color: #ffffff;
+  color: #000000;
+}
+menuitem:disabled, modelbutton:disabled { color: @dim_fg; }
+notebook tab:checked { background-color: @raised; }
+notebook tab:checked label { color: @fg; }
+
+/* Monochrome controls with distinct checked and disabled states. */
+check, radio, switch, scale trough, progressbar trough {
+  background-color: @raised;
+  background-image: none;
+  border-color: @line;
+  color: @fg;
+  box-shadow: none;
+}
+check:checked, check:indeterminate, radio:checked,
+switch:checked, scale highlight, progressbar progress {
+  background-color: #ffffff;
+  background-image: none;
+  border-color: #ffffff;
+  color: #000000;
+}
+switch slider, scale slider {
+  background-color: #ffffff;
+  background-image: none;
+  border-color: @line;
+  box-shadow: none;
+}
+switch:checked slider { background-color: #000000; }
+check:disabled, radio:disabled, switch:disabled,
+checkbutton:disabled, radiobutton:disabled { color: @dim_fg; }
+check:checked:disabled, radio:checked:disabled, progressbar:disabled progress {
+  background-color: rgba(255, 255, 255, 0.40);
+}
+separator { background-color: @line; }
+scrollbar, scrollbar trough { background-color: transparent; background-image: none; }
+scrollbar slider { background-color: rgba(255, 255, 255, 0.30); background-image: none; }
+scrollbar slider:hover { background-color: rgba(255, 255, 255, 0.50); }
