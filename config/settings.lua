@@ -8,6 +8,9 @@ return {
     browser  = "firefox",
     files    = "nautilus",
     editor   = "code",
+    -- Dictation key. Mode can also be changed in the OpenWhispr popup.
+    voice_key = "f12",
+    voice_mode = "hold",
 
     -- Primary output. Replace `eDP-1` with yours if different
     -- (`hyprctl -j monitors`); an empty output applies to any display.

@@ -73,6 +73,7 @@ ShellRoot {
     readonly property string iconFont: Theme.iconFont
 
     property bool shown: false
+    VoiceService { id: voice }
     PersistentProperties {
         id: sessionState
         reloadableId: "controlcenter-session"
@@ -1220,16 +1221,30 @@ ShellRoot {
 
                     // Power profile — the body cycles the three modes (same
                     // as SUPER+P), the icon opens the fan drawer underneath.
-                    Tile {
+                    Row {
                         width: parent.width
-                        glyph: root.profileGlyph
-                        label: "Power mode"
-                        sublabel: root.profileLabel + "  ·  Fan " + fan.label.toLowerCase()
-                        active: PowerProfiles.profile !== PowerProfile.Balanced
-                                || root.fanExpanded
-                        splitIcon: true
-                        onIconClicked: root.fanExpanded = !root.fanExpanded
-                        onClicked: root.cycleProfile()
+                        spacing: root.tileGap
+                        Tile {
+                            width: (parent.width - root.tileGap) / 2
+                            glyph: root.profileGlyph
+                            label: "Power mode"
+                            sublabel: root.profileLabel + " · " + fan.label
+                            active: PowerProfiles.profile !== PowerProfile.Balanced
+                                    || root.fanExpanded
+                            splitIcon: true
+                            onIconClicked: root.fanExpanded = !root.fanExpanded
+                            onClicked: root.cycleProfile()
+                        }
+                        Tile {
+                            width: (parent.width - root.tileGap) / 2
+                            glyph: "󰍬"
+                            label: "VoiceMog"
+                            sublabel: voice.label
+                            active: voice.state.enabled === true
+                            splitIcon: true
+                            onIconClicked: { root.close(); voice.run("panel") }
+                            onClicked: voice.run("toggle-session")
+                        }
                     }
 
                     // Fan override. Deliberately independent of the power mode:

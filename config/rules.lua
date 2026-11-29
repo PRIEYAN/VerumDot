@@ -5,11 +5,21 @@
 -- only visible black cards get frosted. Xray uses the same wallpaper
 -- backdrop as Nautilus, avoiding a second dark tint from windows below.
 hl.layer_rule({
-    match = { namespace = "^(waybar|rofi|hypr-controlcenter|hypr-calendar|hypr-processes|hypr-spotify|hypr-launcher|hypr-keybinds|notifications)$" },
+    match = { namespace = "^(waybar|rofi|hypr-controlcenter|hypr-calendar|hypr-processes|hypr-voice|hypr-voice-indicator|hypr-spotify|hypr-launcher|hypr-keybinds|notifications)$" },
     blur = true,
     blur_popups = true,
     ignore_alpha = 0.05,
     xray = true,
+})
+
+-- Translucent black voice pill without background blur.
+hl.layer_rule({
+    match = { namespace = "^(hypr-voice-indicator)$" },
+    blur = false,
+    blur_popups = false,
+    -- Zero-alpha corners stay clear.
+    ignore_alpha = 0.001,
+    xray = false,
 })
 
 -- A floating "Center" popup pinned under the bar. `move` takes monitor-local

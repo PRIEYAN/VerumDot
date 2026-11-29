@@ -20,6 +20,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("qs -p " .. qs .. "/launcher -n")
     -- Control centre + its top-right hot corner.
     hl.exec_cmd("qs -p " .. qs .. "/controlcenter -n")
+    -- Voice UI watches session state; the model starts only when enabled/used.
+    hl.exec_cmd("qs -p " .. qs .. "/voice -n")
     -- Keybinding cheat sheet (SUPER+I).
     hl.exec_cmd("qs -p " .. qs .. "/keybinds -n")
 

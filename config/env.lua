@@ -4,6 +4,8 @@ local settings = require("config.settings")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("QT_QPA_PLATFORM", "wayland")
+-- Expose editable Qt fields to native voice dictation's AT-SPI probe.
+hl.env("QT_LINUX_ACCESSIBILITY_ALWAYS_ON", "1")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 if settings.nvidia then
     hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")

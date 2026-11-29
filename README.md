@@ -55,6 +55,7 @@ Most rices hand you a color scheme. VerumDot hands you a finished laptop.
 - 🔕 **Do-not-disturb** — `SUPER + CTRL + N`, straight into mako.
 - 🎵 **Spotify, glassed** — a translucent now-playing card in the bar and a live quickshell dropdown on click.
 - 🎛️ **Control centre** — throw the pointer at the top-right corner and a frosted panel slides in: brightness and volume sliders, power mode, mic, stay-awake. The Wi-Fi and Bluetooth tiles toggle from their icon and open network/device lists in place.
+- 🎙️ **Local voice typing** — the OpenWhispr tile enables Whisper Tiny without Electron. Use the OMEN key (`XF86Launch2`) or choose your own during setup; switch hold/toggle mode and inspect resource usage in its Quickshell popup. [Voice setup and controls](docs/VOICE.md).
 - 🖼️ **Two wallpaper pickers** — one for the desktop, one for the lock screen, both Rofi.
 
 ---

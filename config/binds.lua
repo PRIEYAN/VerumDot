@@ -9,6 +9,15 @@ local scripts  = hypr .. "/scripts"
 local eww      = "eww -c " .. hypr .. "/apps/eww"
 
 local exec = hl.dsp.exec_cmd
+-- Both edges are bound; the session preference decides hold vs toggle.
+local voice_key = settings.voice_key or "XF86Launch2"
+if voice_key ~= "" then
+    hl.bind(voice_key, exec(scripts .. "/voice-agent.sh key-down"))
+    hl.bind(voice_key, exec(scripts .. "/voice-agent.sh key-up"), { release = true })
+end
+-- Escape is consumed only while toggle dictation is listening.
+verumdot_voice_escape = hl.bind("escape", exec(scripts .. "/voice-agent.sh escape"))
+verumdot_voice_escape:set_enabled(false)
 local menu = scripts .. "/app-launcher.sh"
 
 -- Flags for the old bindel / bindl variants.

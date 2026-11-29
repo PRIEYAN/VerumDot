@@ -34,6 +34,8 @@ LOG="${XDG_CACHE_HOME:-$HOME/.cache}/verumdot-install-$STAMP.log"
 
 # ══ runtime flags ══════════════════════════════════════════════════════
 MODE="wizard"          # wizard | auto | packages | config | update
+PICK_VOICE_KEY="XF86Launch2"
+PICK_VOICE_MODE="hold"
 ANIM=1
 COLOR=1
 DRYRUN=0
@@ -499,7 +501,8 @@ pkgs_for() { # -> newline separated pacman packages
              waybar rofi quickshell mako jq inotify-tools curl rsync git python lua socat \
              libnotify xdg-utils qt6-declarative qt6-svg qt6-wayland \
              qt6-multimedia qt6-multimedia-ffmpeg qt6-imageformats hyprpolkitagent \
-             networkmanager bluez bluez-utils pipewire pipewire-pulse wireplumber upower brightnessctl ;;
+             networkmanager bluez bluez-utils pipewire pipewire-pulse wireplumber upower brightnessctl \
+             wtype wl-clipboard unzip ffmpeg gcc pkgconf at-spi2-core ;;
     audio) printf '%s\n' pipewire pipewire-pulse pipewire-alsa wireplumber pamixer playerctl ;;
     shot)  printf '%s\n' grim slurp swappy wl-clipboard ;;
     net)   printf '%s\n' networkmanager network-manager-applet bluez bluez-utils blueman ;;
@@ -941,6 +944,22 @@ wizard() {
 # ══════════════════════════════════════════════════════════════════════
 #  plan
 # ══════════════════════════════════════════════════════════════════════
+choose_voice() {
+  (( DO_CONFIG && ! DRYRUN )) || return 0
+  [[ "$MODE" != update && "$MODE" != auto && -t 0 ]] || return 0
+  headline "Voice to text  ·  local OpenWhispr Tiny"
+  say "Enter a Hyprland key name (XF86Launch2 for OMEN), or a chord such as SUPER + V."
+  while :; do
+    PICK_VOICE_KEY="$(ui_text "Voice-to-text keybinding" "$PICK_VOICE_KEY")"
+    [[ -n "$PICK_VOICE_KEY" && "$PICK_VOICE_KEY" =~ ^[A-Za-z0-9_+\ :.-]+$ ]] && break
+    say "Use a key name/chord containing letters, numbers, spaces, +, :, . or -."
+  done
+  local choice
+  choice="$(ui_select "How should the voice key work? (also changeable in the side menu)" 0 \
+      "Hold to talk       release to transcribe" "Press to toggle    press again to transcribe")"
+  [[ "$choice" == 1 ]] && PICK_VOICE_MODE=toggle || PICK_VOICE_MODE=hold
+}
+
 show_plan() {
   build_pkg_lists
   [[ "$MODE" == update ]] && plan_retirements
@@ -967,6 +986,11 @@ show_plan() {
     (( FACT_EXISTING && ! FACT_INPLACE )) && kv "backup" "$TARGET.bak.$STAMP"
     kv "waybar links" "$WAYBAR_CFG/{config,style.css,scripts}"
     kv "shell configs" "$XDG_CFG/{hypridle,hyprlock,quickshell}"
+    if [[ "$MODE" == update ]]; then
+      kv "voice to text" "preserve key/mode; verify local Tiny engine/model"
+    else
+      kv "voice to text" "$PICK_VOICE_KEY · $PICK_VOICE_MODE · Tiny CPU (~75 MB download)"
+    fi
     kv "kitty link" "$XDG_CFG/kitty/kitty.conf"
     kv "wallpapers" "$WALLPAPER_DIR"
     [[ -n "$PICK_MONITOR" ]] && kv "monitor line" "$PICK_MONITOR,preferred,auto,$PICK_SCALE"
@@ -1157,7 +1181,7 @@ deploy_files() {
   link_force "$TARGET/apps/mako/config" "$XDG_CFG/mako/config"
   link_force "$TARGET/apps/rofi/config.rasi" "$XDG_CFG/rofi/config.rasi"
   local surface
-  for surface in launcher controlcenter spotify keybinds; do
+  for surface in launcher controlcenter spotify keybinds calendar processes voice; do
     # Repair archives/checkouts which lost the relative directory symlinks.
     if [[ ! "$TARGET/apps/quickshell/$surface/shared" -ef "$TARGET/apps/quickshell/shared" ]]; then
       backup_path "$TARGET/apps/quickshell/$surface/shared"
@@ -1240,6 +1264,13 @@ personalise() {
   }
   # lua_q <text> — <text> as a Lua string literal.
   lua_q() { local s=${1//\\/\\\\}; s=${s//\"/\\\"}; printf '"%s"' "$s"; }
+
+  set_setting voice_key "$(lua_q "$PICK_VOICE_KEY")"
+  set_setting voice_mode "$(lua_q "$PICK_VOICE_MODE")"
+  local voice_prefs="${XDG_STATE_HOME:-$HOME/.local/state}/verumdot/voice.json"
+  mkdir -p "$(dirname "$voice_prefs")"
+  (umask 077; jq -n --arg mode "$PICK_VOICE_MODE" '{mode:$mode}' > "$voice_prefs")
+  ok "voice key = $PICK_VOICE_KEY ($PICK_VOICE_MODE)"
 
   if [[ -n "$PICK_MONITOR" ]]; then
     set_setting monitor_output "$(lua_q "$PICK_MONITOR")"
@@ -1551,6 +1582,7 @@ main() {
   for arg in "$@"; do
     case "$arg" in --no-nvim) DO_NVIM=0 ;; --no-aur) NO_AUR=1 ;; --no-theme) DO_THEME=0 ;; --no-services) DO_SERVICES=0 ;; --no-lid) DO_LID=0 ;; esac
   done
+  choose_voice
   show_plan
 
   if (( DO_PACKAGES || (DO_CONFIG && (DO_LID || DO_SERVICES)) )); then sudo_begin; fi
@@ -1565,6 +1597,9 @@ main() {
   if (( DO_CONFIG )); then
     deploy_files
     if [[ "$MODE" == update && -n "$UPDATE_SETTINGS" ]]; then restore_update_settings; else personalise; fi
+    if ! bash "$TARGET/scripts/voice/install.sh" >>"$LOG" 2>&1; then
+      warn "Voice model install did not finish; use Install model in the OpenWhispr popup. See $LOG."
+    fi
     deploy_nvim
     apply_theme
     [[ "$MODE" == update ]] && cleanup_retired_services
