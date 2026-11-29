@@ -8,18 +8,39 @@
   "modules-left": ["custom/clock", "custom/app_launcher", "custom/app_info", "custom/spotify"],
   "modules-center": ["custom/ws1", "custom/ws2", "custom/ws3", "custom/ws4", "custom/ws5", "custom/ws6", "custom/ws7", "custom/ws8", "custom/ws9", "custom/ws10", "custom/ws11", "custom/ws12", "custom/ws13", "custom/ws14"],
   "modules-right": [
-    "custom/stay_awake",
-    "custom/sep1",
-    "custom/mic",
-    "custom/volume",
-    "custom/brightness",
-    "custom/sep2",
-    "custom/bluetooth",
-    "custom/wifi",
-    "custom/sep3",
+    "custom/processes",
+    "group/controls",
     "custom/battery",
     "custom/power"
   ],
+
+  "group/controls": {
+    "orientation": "horizontal",
+    "drawer": {
+      "transition-duration": 220,
+      "transition-left-to-right": false,
+      "click-to-reveal": true,
+      "start-expanded": true
+    },
+    "modules": [
+      "group/controls-toggle",
+      "custom/stay_awake", "custom/sep1",
+      "custom/mic", "custom/volume", "custom/brightness", "custom/sep2",
+      "custom/bluetooth", "custom/wifi", "custom/sep3"
+    ]
+  },
+  "group/controls-toggle": {
+    "orientation": "horizontal",
+    "modules": ["custom/controls-collapse", "custom/controls-expand"]
+  },
+  "custom/controls-collapse": {
+    "format": "◀",
+    "tooltip-format": "Hide controls"
+  },
+  "custom/controls-expand": {
+    "format": "▶",
+    "tooltip-format": "Show controls"
+  },
 
   "custom/clock": {
     "exec": "${HOME}/.config/hypr/apps/waybar/scripts/clock-status.sh",
@@ -136,6 +157,11 @@
     "return-type": "json",
     "max-length": 4,
     "on-click": "${HOME}/.config/hypr/apps/waybar/scripts/mic-toggle.sh"
+  },
+  "custom/processes": {
+    "format": "▼",
+    "tooltip-format": "Running processes",
+    "on-click": "${HOME}/.config/hypr/scripts/qs-toggle.sh processes processes"
   },
   "custom/stay_awake": {
     "exec": "${HOME}/.config/hypr/apps/waybar/scripts/stay-awake.sh",

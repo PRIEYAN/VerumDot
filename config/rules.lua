@@ -5,7 +5,7 @@
 -- only visible black cards get frosted. Xray uses the same wallpaper
 -- backdrop as Nautilus, avoiding a second dark tint from windows below.
 hl.layer_rule({
-    match = { namespace = "^(waybar|rofi|hypr-controlcenter|hypr-spotify|hypr-launcher|hypr-keybinds|notifications)$" },
+    match = { namespace = "^(waybar|rofi|hypr-controlcenter|hypr-calendar|hypr-processes|hypr-spotify|hypr-launcher|hypr-keybinds|notifications)$" },
     blur = true,
     blur_popups = true,
     ignore_alpha = 0.05,
@@ -102,4 +102,13 @@ hl.window_rule({ match = { class = "^(.*[Nn]m-.*)$" },     float = true, animati
 hl.window_rule({
     match   = { class = "^(spotify)$" },
     opacity = "0.80 override 0.70 override 1.0 override",
+})
+
+-- GTA San Andreas: keep the game opaque and fullscreen under XWayland.
+hl.window_rule({
+    match = { title = "^(GTA: San Andreas|GTA San Andreas)$" },
+    fullscreen = true,
+    opacity = "1.0 override 1.0 override",
+    rounding = 0,
+    border_size = 0,
 })

@@ -54,6 +54,8 @@ ShellRoot {
     readonly property string iconFont: Theme.iconFont
 
     property bool shown: false
+    property real reveal: shown ? 1 : 0
+    Behavior on reveal { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
     property real displayPosition: 0
 
     // Spotify's MPRIS player, or null when Spotify is not running.
@@ -156,7 +158,7 @@ ShellRoot {
     PanelWindow {
         id: panel
 
-        visible: root.shown || card.opacity > 0.01
+        visible: root.shown || root.reveal > 0
         color: "transparent"
 
         // Fullscreen so a click anywhere else dismisses. Everything outside the
@@ -184,13 +186,18 @@ ShellRoot {
             Keys.onEscapePressed: root.shown = false
         }
 
+        Item {
+            anchors.fill: parent
+            anchors.topMargin: root.barHeight
+            clip: true
         Rectangle {
             id: card
 
             width: root.cardWidth
             height: body.implicitHeight + root.pad * 2
             x: root.leftOffset
-            y: root.barHeight
+            y: -(1 - root.reveal) * height
+            enabled: root.shown
 
             // Square where it meets the bar, rounded below.
             topLeftRadius: 0
@@ -202,8 +209,6 @@ ShellRoot {
             border.color: root.edge
             clip: true
 
-            opacity: root.shown ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
             // Swallow clicks so they never reach the dismiss layer underneath.
             MouseArea { anchors.fill: parent }
@@ -428,6 +433,7 @@ ShellRoot {
                     }
                 }
             }
+        }
         }
     }
 }

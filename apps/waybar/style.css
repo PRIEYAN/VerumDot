@@ -60,6 +60,7 @@ tooltip label {
 #custom-wifi,
 #custom-battery,
 #custom-power,
+#custom-processes,
 #custom-stay_awake {
   color: rgba(255, 255, 255, 0.95);
   background: transparent;
@@ -79,6 +80,7 @@ tooltip label {
 #custom-wifi:hover,
 #custom-battery:hover,
 #custom-power:hover,
+#custom-processes:hover,
 #custom-stay_awake:hover {
   background: rgba(255, 255, 255, 0.08);
 }
@@ -88,12 +90,18 @@ tooltip label {
 /* Icon-only toggles get identical squares. The bar is 40px tall and every
    module has a 4px top/bottom margin, so a 32px-wide box is square. Padding
    is zeroed so min-width alone sets the size; GTK centres the glyph. */
+#custom-processes,
 #custom-stay_awake,
 #custom-mic,
 #custom-bluetooth,
 #custom-wifi {
   padding: 0;
   min-width: 32px;
+}
+
+#custom-processes {
+  font-size: 16px;
+  min-width: 40px;
 }
 
 /* Volume and brightness share one fixed rectangle, wide enough for
@@ -104,11 +112,11 @@ tooltip label {
   min-width: 64px;
 }
 
-/* Battery: "󰁹 100% ⚡" at its widest. A fixed width keeps the box from
-   jumping when the reading goes from 99% to 100%. */
+/* Size to the actual label, including 100% and the charging glyph.
+   Small side padding keeps it compact without clipping longer readings. */
 #custom-battery {
-  padding: 0;
-  min-width: 84px;
+  padding: 0 4px;
+  min-width: 0;
 }
 
 /* ── separators: light grey ─────────────────────────────────────────────── */
@@ -218,4 +226,25 @@ tooltip label {
 menuitem:hover, menuitem:hover label, menuitem:hover image {
   background-color: #ffffff;
   color: #000000;
+}
+
+/* Native drawer: the leader stays beside the battery. Waybar sets the
+   group's PRELIGHT state when revealed, including start-expanded. */
+#custom-controls-collapse,
+#custom-controls-expand {
+  font-size: 18px;
+  min-width: 32px;
+  padding: 0;
+  margin: 4px 1px;
+}
+#controls-toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+#controls:not(:hover) #custom-controls-collapse,
+#controls:hover #custom-controls-expand {
+  font-size: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
 }
