@@ -3,7 +3,7 @@
 --
 --     submap  modifiers  key  dispatcher  args
 --
--- Used by the SUPER+I cheat sheet (lib/python/hyprrice/keybinds.py). The
+-- Used by the SUPER+I cheat sheet (lib/lua/rice/keybinds.lua). The
 -- config is executed against a stub `hl` that records hl.bind() calls instead
 -- of a parser guessing at Lua syntax, so loops, locals and helper functions
 -- in the config all resolve exactly as Hyprland would resolve them.

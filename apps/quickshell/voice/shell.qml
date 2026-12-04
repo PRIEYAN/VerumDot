@@ -31,7 +31,7 @@ ShellRoot {
     Process {
         id: appearanceProbe
         running: true
-        command: ["bash", Quickshell.env("HOME") + "/.config/hypr/scripts/voice-appearance.sh"]
+        command: ["luajit", Quickshell.env("HOME") + "/.config/hypr/scripts/voice-appearance.lua"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

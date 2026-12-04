@@ -16,7 +16,7 @@ QtObject {
 
     readonly property int coalesceMs: 150
 
-    // The module signal numbers, mirroring WAYBAR_SIGNAL in lib/ui/waybar.sh
+    // The module signal numbers, mirroring WAYBAR_SIGNAL in lib/lua/rice/system.lua
     // and the `signal` fields in apps/waybar/config.jsonc. Named, because
     // "pokeWaybar(9)" at a call site says nothing about what repaints.
     readonly property int brightness: 1

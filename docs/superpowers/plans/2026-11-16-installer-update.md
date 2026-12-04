@@ -1,3 +1,5 @@
+> Historical implementation record. The current Lua implementation and tests are documented in README.md and LUA_MIGRATION.md.
+
 # Installer update implementation plan
 
 **Goal:** Add an update choice to the existing bootstrap and setup wizard.

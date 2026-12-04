@@ -1,6 +1,6 @@
 // PrivacyService — MAC randomisation and the Tor reachability check.
 //
-// Every call is the same shape: run scripts/privacy-control.py with a verb,
+// Every call is the same shape: run scripts/privacy-control.lua with a verb,
 // parse one JSON object, and route it by which verb asked. Routing on the
 // verb rather than on the shape of the reply is deliberate — `check` and
 // `status` both return objects, and guessing between them by their keys
@@ -12,7 +12,7 @@ import Quickshell.Io
 QtObject {
     id: service
 
-    // Absolute path to scripts/privacy-control.py.
+    // Absolute path to scripts/privacy-control.lua.
     required property string script
 
     // Poll only while the privacy page is the one on screen.
@@ -29,7 +29,7 @@ QtObject {
     readonly property string action: _write.action
 
     readonly property Process _read: Process {
-        command: ["python3", service.script, "status"]
+        command: ["luajit", service.script, "status"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try { service.state = JSON.parse(text); }
@@ -80,7 +80,7 @@ QtObject {
         service.message = "";
         if (action !== "check") service.check = ({});
         _write.action = action;
-        _write.command = ["python3", service.script, action];
+        _write.command = ["luajit", service.script, action];
         _write.running = true;
     }
 }

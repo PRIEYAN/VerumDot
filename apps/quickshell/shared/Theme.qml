@@ -14,7 +14,7 @@ pragma Singleton
 // folder, so each surface carries a `shared` symlink back to this directory.
 // The symlink is the mechanism; this file is still the single definition.
 //
-// The shell-script side has the same tokens in lib/ui/theme.sh and the rofi
+// The shell-script side has the same tokens in lib/lua/rice/theme.lua and the rofi
 // themes carry them in apps/rofi/*.rasi — three surfaces, three languages, no
 // shared format between them. These are the only places a colour is defined.
 

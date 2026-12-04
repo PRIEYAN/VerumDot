@@ -47,5 +47,5 @@ body:
     id: logs
     attributes:
       label: Relevant logs
-      description: "Installer log: `~/.cache/verumdot-install-*.log`. Compositor: `hyprctl rollinglog --tail`."
+      description: "Capture the installer terminal output. Compositor: `hyprctl rollinglog --tail`."
       render: shell

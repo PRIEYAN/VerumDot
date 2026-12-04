@@ -52,7 +52,7 @@ element selected {
 }
 
 /* text-color is inherited from the element so the selected state can flip
-   it to black. power-menu.sh sends bare glyphs with no Pango <span color>,
+   it to black. power-menu.lua sends bare glyphs with no Pango <span color>,
    which would otherwise override this. */
 element-text {
     font:                "BlexMono Nerd Font 34";

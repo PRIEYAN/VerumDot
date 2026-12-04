@@ -54,7 +54,7 @@ registry. No OpenWhispr Electron GUI, Node, or Python runtime is started.
 Both the engine and each inference request use `language=en` for English
 dictation, with automatic language detection disabled. This is a recognition
 language setting, not a reliable filter that rejects all non-English speech.
-Bash controls PipeWire capture, FFmpeg audio conversion, local inference and
+LuaJIT controls PipeWire capture, FFmpeg audio conversion, local inference and
 Wayland typing. Quickshell/QML draws the UI. The upstream native
 accessibility probe (adapted for Chromium Wayland) is vendored with its MIT license under `vendor/openwhispr`.
 
@@ -80,25 +80,25 @@ bus for field detection.
 
 ## Installation and diagnostics
 
-Interactive `setup.sh` and interactive `--config` ask for a voice key and
+Interactive `setup.lua` asks for a voice key and
 hold/toggle behavior. `--auto` uses XF86Launch2 + hold. Updates preserve existing
 preferences. Dependencies include `wtype`, `wl-clipboard`, FFmpeg, PipeWire,
 curl, jq, systemd, util-linux, procps/iproute2, Quickshell, unzip, GCC, pkgconf and
 at-spi2-core. The pinned engine supports x86_64 Linux.
 
-`bash scripts/voice/install.sh` compiles the accessibility probe and downloads
+`luajit scripts/voice/install.lua` compiles the accessibility probe and downloads
 checksum-verified engine/model files. **Install model** retries installation.
 Installation itself does not start recording or load the model.
 
 ```sh
-scripts/voice-agent.sh enable
-scripts/voice-agent.sh disable
-scripts/voice-agent.sh mode hold      # or toggle
-scripts/voice-agent.sh panel
-scripts/voice-agent.sh status
-scripts/voice-agent.sh metrics
+scripts/voice-agent.lua enable
+scripts/voice-agent.lua disable
+scripts/voice-agent.lua mode hold      # or toggle
+scripts/voice-agent.lua panel
+scripts/voice-agent.lua status
+scripts/voice-agent.lua metrics
 journalctl --user -u verumdot-voice -u verumdot-dictation
-bash tests/test_voice_agent.sh
+luajit tests/run.lua
 ```
 
 `VERUMDOT_VOICE_SOURCE` selects a PipeWire source, including a virtual source

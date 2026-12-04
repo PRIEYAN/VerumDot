@@ -1,6 +1,6 @@
 //@ pragma UseQApplication
 
-// A bounded, silent login overlay. Run through scripts/splash.sh so an
+// A bounded, silent login overlay. Run through scripts/splash.lua so an
 // unresponsive Qt decoder cannot keep a window or process alive indefinitely.
 import QtQuick
 import QtMultimedia
@@ -115,10 +115,10 @@ ShellRoot {
         }
     }
 
-    // Never overlap probes; splash-ready.sh also limits its IPC call.
+    // Never overlap probes; splash-ready.lua also limits its IPC call.
     Process {
         id: ready
-        command: [Quickshell.shellPath("../../../scripts/splash-ready.sh")]
+        command: [Quickshell.shellPath("../../../scripts/splash-ready.lua")]
         onExited: function(code) {
             if (code === 0 && root.decodedFrames > 0 && Date.now() - root.startedAt >= root.minShowMs)
                 root.dismiss("desktop ready");

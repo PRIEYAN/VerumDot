@@ -41,7 +41,7 @@ ShellRoot {
     property bool confirmEnd: false
     property var activeScreen: Quickshell.screens[0]
     property real popupX: 0
-    readonly property string backend: Quickshell.env("HOME") + "/.config/hypr/scripts/process-tray.sh"
+    readonly property string backend: Quickshell.env("HOME") + "/.config/hypr/scripts/process-tray.lua"
     readonly property var filtered: rows.filter(p => (p.name + " " + p.pid).toLowerCase().includes(query.toLowerCase()))
     function refresh() { if (!snapshot.running) snapshot.running = true }
     function open() {
@@ -53,7 +53,7 @@ ShellRoot {
     }
     function action(kind) {
         if (!selected || control.running) return;
-        control.command = ["bash", backend, kind, selected.pid, selected.token];
+        control.command = ["luajit", backend, kind, selected.pid, selected.token];
         message = ""; confirmEnd = false; control.running = true;
     }
     function details() {
@@ -63,7 +63,7 @@ ShellRoot {
     }
     function refreshDetails() {
         if (!selected || detail.running) return;
-        detail.command = ["bash", backend, "details", selected.pid, selected.token]; detail.running = true;
+        detail.command = ["luajit", backend, "details", selected.pid, selected.token]; detail.running = true;
     }
     function memory(kib) {
         if (kib === null || kib === undefined) return "—";
@@ -94,7 +94,7 @@ ShellRoot {
     }
     Process {
         id: snapshot
-        command: ["bash", root.backend, "list"]
+        command: ["luajit", root.backend, "list"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -238,7 +238,7 @@ ShellRoot {
                         color: root.selected && root.selected.pid === modelData.pid && root.selected.token === modelData.token ? Theme.accent : tileMouse.containsMouse ? Theme.hover : "transparent"
                         Column {
                             anchors.centerIn: parent; spacing: 3; width: parent.width - 6
-                            Image { anchors.horizontalCenter: parent.horizontalCenter; width: 28; height: 28; source: root.icon(modelData.name) }
+                            Image { anchors.horizontalCenter: parent.horizontalCenter; width: 28; height: 28; sourceSize.width: 56; sourceSize.height: 56; source: root.icon(modelData.name) }
                             Text { width: parent.width; text: modelData.name; color: selectedTile ? Theme.accentFg : Theme.fg; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter; font.family: Theme.uiFont; font.pixelSize: 11; textFormat: Text.PlainText }
                             Text { width: parent.width; text: modelData.pid + (modelData.state.startsWith("T") ? " · paused" : ""); color: selectedTile ? Theme.accentFgMuted : Theme.muted; horizontalAlignment: Text.AlignHCenter; font.family: Theme.uiFont; font.pixelSize: 10 }
                         }

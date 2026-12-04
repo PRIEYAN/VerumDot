@@ -20,7 +20,7 @@ No accent rainbow. No noise. Just signal.*
 **One command installs the whole desktop.**
 
 ```bash
-bash <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.sh)
+luajit <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.lua)
 ```
 
 <sub>⭐ If VerumDot makes your desktop better, a star helps other people find it.</sub>
@@ -46,7 +46,7 @@ Most rices hand you a color scheme. VerumDot hands you a finished laptop.
 - 🖤 **Actually pure black** — `#000000`, not "very dark grey." Perfect on OLED, honest on IPS.
 - 🧙 **An installer that asks first** — reads your distro, GPU, battery and monitors, then shows the full plan and waits for a yes. Backs up everything it touches.
 - 🔀 **Swap your stack at install time** — pick your terminal, browser, file manager and editor; the wizard rewrites the keybinds for you.
-- 🪟 **No username baked in** — every path resolves through `lib/core/paths.sh`. Clone it anywhere, as anyone.
+- 🪟 **No username baked in** — every path resolves through `lib/lua/rice/paths.lua`. Clone it anywhere, as anyone.
 - 🌡️ **Eye comfort mode** — one click for a 3000K warm tint, through the compositor (`hyprsunset`), so it actually sticks on Wayland.
 - ⚡ **Three-way performance toggle** — `SUPER + P` cycles performance → battery → normal across the CPU governor.
 - 🔆 **Shader brightness boost** — push the panel past 100% with a GLSL shader when the sun wins.
@@ -82,8 +82,8 @@ VerumDot is a complete Arch + Hyprland environment: dark glass UI, white typogra
 ## Quick start
 
 **Requirements:** a working Arch Linux (or compatible derivative) installation,
-a normal user with `sudo` access, `curl`, and an internet connection. Install your
-GPU driver first. Run setup as your normal user, never with `sudo ./setup.sh`.
+a normal user with `sudo` access, `curl`, `luajit`, and an internet connection. Install your
+GPU driver first. Run setup as your normal user, never with `sudo ./setup.lua`.
 The desktop currently requires the standard `~/.config` location; a custom
 `XDG_CONFIG_HOME` is rejected because the shipped desktop configs use that path.
 
@@ -93,7 +93,7 @@ Quickshell and Qt compatible. Resolve any existing pacman conflicts first.
 ### One command, fresh machine
 
 ```bash
-bash <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.sh)
+luajit <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.lua)
 ```
 
 This clones `main` into `~/.local/share/VerumDot`, installs the selected packages,
@@ -103,7 +103,7 @@ a dirty checkout, another branch, or a failed update stops the bootstrap.
 Already have VerumDot installed? Update it with:
 
 ```bash
-bash <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.sh) --update
+luajit <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.lua) --update
 ```
 
 You can also rerun the original command and choose **Update existing rice**.
@@ -114,15 +114,14 @@ backups, dependency checks, and optional package/service removal.
 
 ```bash
 git clone https://github.com/PRIEYAN/VerumDot.git
-cd VerumDot && ./setup.sh
+cd VerumDot && ./setup.lua
 ```
 
 ### The installer
 
-`setup.sh` opens an interactive wizard. It reads the machine first — distro, AUR
-helper, GPU, battery, connected outputs, existing config — then asks what to do
-with it. Arrow keys move, space toggles, enter confirms; every question has a
-default, so holding enter is a valid answer.
+Install the `luajit` package before running either Lua installer. `setup.lua`
+detects outputs, battery and existing configuration, then offers numbered choices
+and text prompts. Press Enter to accept the displayed default.
 
 | It asks | It does |
 |---------|---------|
@@ -136,7 +135,7 @@ default, so holding enter is a valid answer.
 Then it prints the full plan and waits for a yes before touching anything.
 Replaced config entries are backed up as `<path>.bak.<timestamp>-<pid>`;
 theme links use `.prehypr` for the first backup. GTK/Qt settings are edited by key,
-preserving unrelated keys. Setup logs to `~/.cache/verumdot-install-*.log`.
+preserving unrelated keys. Setup reports progress and errors in its terminal.
 Package, copy, and Quickshell runtime failures stop with a nonzero exit status;
 fix the reported error and rerun the same command. Dry runs and help do not
 create logs or change files.
@@ -144,31 +143,31 @@ create logs or change files.
 ### Flags
 
 ```bash
-./setup.sh              # interactive wizard
-./setup.sh --auto       # zero questions, everything, sane defaults
-./setup.sh --packages   # dependencies only
-./setup.sh --config     # config + theme only
-./setup.sh --dry-run    # print the plan, change nothing
-./setup.sh --list-packages # current default repo/AUR package list
-./setup.sh --no-aur     # skip AUR apps/themes, including Spotify and VS Code
-./setup.sh --no-nvim    # do not bootstrap or modify a Neovim config
-./setup.sh --no-services # do not enable or start system/user services
-./setup.sh --no-lid     # leave the system lid policy alone
-./setup.sh --no-theme   # skip GTK/Qt theme setup
-./setup.sh --no-anim    # skip the intro animation
-./setup.sh --help
+./setup.lua              # interactive wizard
+./setup.lua --auto       # zero questions, everything, sane defaults
+./setup.lua --packages   # dependencies only
+./setup.lua --config     # config + theme only
+./setup.lua --dry-run    # print the plan, change nothing
+./setup.lua --list-packages # current default repo/AUR package list
+./setup.lua --no-aur     # skip AUR apps/themes, including Spotify and VS Code
+./setup.lua --no-nvim    # do not bootstrap or modify a Neovim config
+./setup.lua --no-services # do not enable or start system/user services
+./setup.lua --no-lid     # leave the system lid policy alone
+./setup.lua --no-theme   # skip GTK/Qt theme setup
+./setup.lua --no-anim    # accepted for compatibility; output is static
+./setup.lua --help
 ```
 
 Skip flags can be combined with `--auto`, `--config` or `--packages`.
 `--packages` leaves desktop configuration and services alone. `--config` requires
-Quickshell and Python to be installed already and still configures services/lid
+Quickshell and LuaJIT to be installed already and still configures services/lid
 policy unless those actions are skipped. Without a terminal, select an explicit
 mode; the wizard will not silently accept defaults.
 
 Flags pass through the bootstrap too (use `--list-packages` in the local clone):
 
 ```bash
-bash <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.sh) --auto
+luajit <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.lua) --auto
 ```
 
 ### Updating an existing installation
@@ -176,7 +175,7 @@ bash <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.sh) --aut
 Run the same bootstrap command and choose **Update existing rice**, or select it directly:
 
 ```bash
-bash <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.sh) --update
+luajit <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.lua) --update
 ```
 
 The bootstrap fetches GitHub `main` into `~/.local/share/VerumDot` and fast-forwards
@@ -205,12 +204,12 @@ suggesting package/service removals. Later updates compare against that record.
 `--no-services`, `--no-theme`, `--no-lid`, `--no-nvim` and `--no-aur` are supported.
 Log out and back in afterward to start the refreshed desktop session.
 
-From the separate source checkout, use `git pull --ff-only && ./setup.sh --update`.
-Preview its local plan with `./setup.sh --update --dry-run`; the bootstrap's own
+From the separate source checkout, use `git pull --ff-only && ./setup.lua --update`.
+Preview its local plan with `./setup.lua --update --dry-run`; the bootstrap's own
 `--dry-run` previews fetching only and does not contact GitHub.
 
-For release changes, maintain package requirements in `pkgs_for` / `aur_for` and
-service requirements in `services_for` inside `setup.sh`. Removing an entry from
+For release changes, maintain package groups and service requirements in
+`lib/lua/rice/installer.lua`. Removing an entry from
 those catalogues makes it eligible for the next update's optional retirement prompt.
 
 ### After install
@@ -233,12 +232,39 @@ and Quickshell modules with a short offscreen process before deploying anything.
 The native networking service needs a current Quickshell build; the audited
 version is [Quickshell 0.3.2](https://quickshell.org/docs/v0.3.2/types/Quickshell.Networking/Networking/).
 
-The installer includes Python for privacy/keybind helpers, `socat` for live
-Hyprland events, `libnotify`, the Qt QML/SVG/Wayland/image/multimedia packages,
+The six regular panels share one Qt engine in `desktop`; voice stays independent.
+Hidden panels remain loaded to preserve their state and fast reopening. The user
+service `verum-quickshell.service` starts through `scripts/quickshell-start.lua`.
+After five minutes with every panel closed, it can request up to 16 MiB of idle
+anonymous memory be moved to zram, keeping at least 96 MiB of anonymous memory
+resident and allowing at most 64 MiB in swap. These are best-effort reclaim
+targets, not memory limits. Reclaim skips active dictation, hotspot operations,
+other apps in the service's cgroup, and systems with disk swap. Zram stores
+compressed pages in RAM; reopening may bring those pages back into normal RAM.
+On a zram-only system, targeted reclaim bypasses the additional zswap cache for
+that app's cgroup. Existing zswap entries are allowed to drain normally.
+
+`scripts/background-memory.lua` also checks Spotify once a minute without a
+resident helper daemon. It requests at most 16 MiB every five minutes only after
+Spotify has been paused/stopped, unseen on every monitor, and below 2% of one
+CPU core for five minutes of consecutive observations. It keeps a 128 MiB warm
+anonymous-memory target and a 128 MiB swap target cap. It only touches a separate
+application scope containing Spotify processes; processes in the shared login
+scope are excluded. These are best-effort targets, and memory may return as soon
+as the application needs it. Firefox, audio, networking, VPN/container services
+and the compositor remain under normal kernel memory management. The policy
+does not freeze, close or restart applications. Its observations are stored in
+`$XDG_RUNTIME_DIR/verum-memory/background.json`; remove the `backgroundMemory`
+process and its timer from `apps/quickshell/desktop/shell.qml` to disable it.
+
+The desktop service stops with `graphical-session.target`, and its starter
+refreshes stale compositor environment after a new login. Waybar event readers use native LuaJIT sockets and owned child processes, which exit when their module exits or the bar reloads.
+
+The installer includes LuaJIT for native helpers and Unix-socket event readers, `libnotify`, the Qt QML/SVG/Wayland/image/multimedia packages,
 `hyprpolkitagent`, and the networking/audio/power services used by the control
 centre. Fonts include Inter and Nerd Fonts; sensor statistics use `lm_sensors`.
 `qt5ct` and `kvantum-qt5` are repository packages, not AUR extras.
-`./setup.sh --list-packages` is the authoritative default list; `packages.txt` is
+`./setup.lua --list-packages` is the authoritative default list; `packages.txt` is
 an older reference and should not be piped into a package manager.
 
 Setup also links Hypridle and Hyprlock configs into their standard search paths,
@@ -251,9 +277,9 @@ uses the LazyVim starter; its plugins download on first launch.
 Legacy eww and the manually invoked AnyDesk helper are not part of the default
 desktop. AnyDesk requires its own separately installed package.
 
-If setup reports a module error, inspect the printed install log. Avoid mixing
+If setup reports a module error, inspect the terminal output. Avoid mixing
 an old Quickshell binary with newly upgraded Qt libraries. Reinstall matching
-packages through `./setup.sh --packages`, then retry config deployment. To debug
+packages through `./setup.lua --packages`, then retry config deployment. To debug
 a panel from inside a Hyprland session:
 
 ```bash
@@ -263,7 +289,7 @@ qs -p ~/.config/hypr/apps/quickshell/controlcenter --no-color
 ### Login splash
 
 This branch starts a silent video overlay on every connected monitor through
-`scripts/splash.sh`. It stays hidden while Qt initializes, then fades both the
+`scripts/splash.lua`. It stays hidden while Qt initializes, then fades both the
 video and black background when Hyprland reports mapped wallpaper and Waybar
 layers, or when the 850ms display budget expires. A separate 4-second watchdog
 (with 500ms kill escalation) bounds startup and decoder cleanup. Missing or
@@ -272,13 +298,13 @@ invalid media never prevents login; concurrent launches are ignored.
 Preview it inside a Hyprland session:
 
 ```bash
-~/.config/hypr/scripts/splash.sh
+~/.config/hypr/scripts/splash.lua
 ```
 
 Use the launcher for previews so the watchdog stays active. Diagnostics are in
 `~/.cache/hypr/splash.log`. Replace `assets/splash.mp4` to change the animation;
 it is deliberately truncated to the short display budget. To disable the splash,
-comment its `splash.sh` line in `config/autostart.lua`.
+comment its `splash.lua` line in `config/autostart.lua`.
 
 The Waybar supervisor now waits for the actual compositor socket, starts the
 bundled config explicitly, retries up to five immediate failures, and records
@@ -288,54 +314,34 @@ bar child. See [splash testing and implementation notes](apps/quickshell/splash/
 ### Safe preview and config repair
 
 ```bash
-./setup.sh --auto --dry-run
-./setup.sh --config --no-services --no-lid --no-nvim
+./setup.lua --auto --dry-run
+./setup.lua --config --no-services --no-lid --no-nvim
 ```
 
 The bootstrap's `--dry-run` prints only its fetch/handoff plan without cloning;
-run the local `setup.sh --dry-run` to inspect the full dependency/config plan.
+run the local `setup.lua --dry-run` to inspect the full dependency/config plan.
 
 ### Installer validation
 
-The `--update` flow passes 13 update tests, including missing-dependency checks,
-preserved app choices/settings, saved manifests, removal confirmations, failed
-removals, service ordering, and a real deployment into temporary directories.
-The full Python suite passes 58 tests; the shared-library suite passes 90 checks.
-Shell syntax and the local bootstrap's `--update --dry-run` also pass.
+Run the Lua suite and preview the installer locally:
 
-To repeat these checks from a clone:
-
-```bash
-python3 -m unittest discover -s tests -p 'test_*.py' -q
-bash tests/run.sh
-bash -n install.sh setup.sh
-bash install.sh --update --dry-run --no-color
+```sh
+luajit tests/run.lua
+./setup.lua --auto --dry-run
+./install.lua --update --dry-run
 ```
 
-Package installation and service changes in the update tests are simulated.
-The downloaded GitHub command has not been tested as a full live upgrade; it
-uses the version pushed to `main`, which must include these update changes.
-
-The installer update was checked in Bubblewrap with a read-only host filesystem,
-disposable home/runtime directories, and isolated network/process namespaces:
-34 scenarios covered fresh deployment, reruns, in-place setup, backups, dry runs,
-failed packages/services/copies/themes, lost QML symlinks, bootstrap branch/update
-checks, the tar fallback, AUR-helper setup, and fresh/existing Neovim configs.
-Package, sudo, download and service mutations were simulated; the Quickshell
-module import check used the real installed runtime. All 90 existing library
-checks and syntax checks for all 88 shell files passed. The 65 default repository
-packages resolved against an empty installed-package database using the local
-Arch repository metadata (599 packages including dependencies).
-
-This is not a full package-download/install or GPU/Wayland login test on another
-laptop. Wi-Fi, Bluetooth, audio devices and general graphical panel interaction
-still need a real session. The splash has separate graphical tests described above.
+The suite covers JSON/process boundaries, hotspot profile persistence and QR encoding,
+MAC rollback, memory eligibility, voice hold/toggle behavior, saved user data,
+installer manifests/backups, real QML job serialization and application cgroup isolation.
+Hardware/network mutations are mocked. A full fresh-machine installation still needs
+validation in a disposable Arch environment.
 
 ### Migrate
 
 ```bash
-./setup.sh          # full
-./setup.sh --config # if packages are already installed
+./setup.lua          # full
+./setup.lua --config # if packages are already installed
 ```
 
 Live config always lands at `~/.config/hypr`.
@@ -418,19 +424,19 @@ Screenshots → `~/Pictures/Screenshots` (+ clipboard).
 
 ```
 VerumDot/
-├── install.sh            # one-command bootstrap (clone + setup)
-├── setup.sh              # interactive installer
-├── packages.txt          # historical reference; setup.sh --list-packages is current
+├── install.lua            # one-command bootstrap (clone + setup)
+├── setup.lua              # interactive installer
+├── packages.txt          # historical reference; setup.lua --list-packages is current
 ├── hyprland.lua          # entry — requires config/*
 ├── config/               # Lua config: settings, env, monitors, look, input, rules, binds, autostart
 ├── LUA_MIGRATION.md      # hyprlang → Lua: what changed, update/rollback command
 ├── shaders/              # GLSL brightness boost
 ├── scripts/
-│   ├── hyprland-lua-update.sh   # upgrade Hyprland + switch to the Lua config
-│   ├── wallpaper.sh
-│   ├── screenshot.sh
-│   ├── battery-alert.sh
-│   └── theme-install.sh
+│   ├── hyprland-lua-update.lua   # upgrade Hyprland + switch to the Lua config
+│   ├── wallpaper.lua
+│   ├── screenshot.lua
+│   ├── battery-alert.lua
+│   └── theme-install.lua
 └── apps/
     ├── waybar/           # bar + module scripts
     ├── quickshell/       # launcher, control centre, Spotify, keybinds
@@ -449,12 +455,12 @@ VerumDot/
 ## Details
 
 - **Wallpapers** — `~/Pictures/Wallpapers/`; desktop/lock images are linked as `assets/current-wallpaper` and `assets/lock-wallpaper`
-- **Theme refresh** — `~/.config/hypr/scripts/theme-install.sh`
-- **Legacy GTK glass** — GTK3 panels, menus, tooltips and dialogs share `apps/theme/gtk-3.0/gtk.css`. When PlayOnLinux 4 is installed, theme setup adds a scoped wxGTK launcher in `~/.local/bin/playonlinux4`: its custom-painted panels, HTML descriptions and dock headers use the same palette. Other legacy wxPython apps can opt in with `scripts/wxgtk-glass-launch.sh <command>`. Live widget checks: `python tests/gtk_theme_probe.py` and `python tests/wxgtk_theme_probe.py`.
-- **Neovim glass** — the panes are painted by `apps/nvim/lua/verum/palette.lua` and made see-through by `transparent_background_colors` in `apps/kitty/kitty.conf`; the two lists must match, or a pane goes opaque. `setup.sh --no-nvim` skips the overlay entirely
+- **Theme refresh** — `~/.config/hypr/scripts/theme-install.lua`
+- **Legacy GTK glass** — GTK3 panels use `apps/theme/gtk-3.0/gtk.css`. The Lua PlayOnLinux launcher applies the dark GTK palette and existing compositor glass rules. The former Python monkeypatch is removed; application-owned wxPython painting follows the application itself.
+- **Neovim glass** — the panes are painted by `apps/nvim/lua/verum/palette.lua` and made see-through by `transparent_background_colors` in `apps/kitty/kitty.conf`; the two lists must match, or a pane goes opaque. `setup.lua --no-nvim` skips the overlay entirely
 - **Glass Spotify** — window opacity rule in `config/rules.lua`; quickshell dropdown via Waybar click
 - **NVIDIA / lid** — comments in `config/env.lua`, `config/binds.lua` and `apps/hypridle/hypridle.conf`
-- **Eye comfort** — needs `hyprsunset`; the toggle manages the daemon directly (see the note in `apps/waybar/scripts/eye-comfort-toggle.sh` for why not redshift)
+- **Eye comfort** — needs `hyprsunset`; the toggle manages the daemon directly (see the note in `apps/waybar/scripts/eye-comfort-toggle.lua` for why not redshift)
 - **Performance mode** — needs `cpupower` for governor switching; degrades quietly without it
 
 ---
@@ -482,3 +488,14 @@ what you did with it.
 <sub>If this saved you a weekend of config editing, leave a ⭐</sub>
 
 </div>
+
+### Lua runtime and hotspot indicator
+
+Rice-owned runtime scripts and installers use LuaJIT; tests are Lua too.
+The active hotspot indicator uses a pure white icon, transparent background,
+and only a `0.5px solid #ffffff` bottom border. It covers either the Wi-Fi or
+Ethernet glyph while sharing is active.
+
+New launcher applications enter separate systemd scopes, so their processes do
+not inherit the Quickshell memory policy. The regular panels remain loaded for
+fast reopening. No application is forced entirely into swap.

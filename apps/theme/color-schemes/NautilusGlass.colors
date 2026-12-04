@@ -1,6 +1,6 @@
 # NautilusGlass — Kate's window colour scheme (Settings ▸ Window Color Scheme).
 # Pure black, white text, selection inverted to white with black text.
-# Linked to ~/.local/share/color-schemes/ by scripts/theme-install.sh.
+# Linked to ~/.local/share/color-schemes/ by scripts/theme-install.lua.
 #
 # The glass itself is painted by the NautilusGlass Kvantum theme and by the
 # editor theme (apps/theme/kate/nautilus-glass.theme); this scheme has to stay

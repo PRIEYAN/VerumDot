@@ -3,8 +3,8 @@ Version=1.0
 Name=PlayOnLinux 4
 Comment=Front-end application for the wine
 Type=Application
-# Use the wrapper explicitly: GUI launchers may omit ~/.local/bin from PATH.
-Exec=/bin/sh -c "exec \\"\\$HOME/.config/hypr/apps/theme/wxgtk/playonlinux4\\" \\"\\$@\\"" sh
+# Resolve the rice without requiring ~/.local/bin in GUI launchers' PATH.
+Exec=luajit -e "assert(loadfile(os.getenv('HOME') .. '/.config/hypr/lib/bootstrap.lua'))().run('wxgtk-glass-launch', {'/usr/bin/playonlinux4'})"
 Icon=playonlinux4
 Categories=Utility;Emulator;
 PrefersNonDefaultGPU=true

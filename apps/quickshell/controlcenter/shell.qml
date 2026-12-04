@@ -11,7 +11,7 @@
 // out: Pipewire for volume and mic, UPower for the power profile, Networking
 // for Wi-Fi, Bluetooth for the adapter, and the Wayland idle inhibitor for
 // stay-awake. Brightness is the one exception — no native service — so it goes
-// through brightnessctl.
+// through brightnessctl. Hotspot sharing uses the NetworkManager helper.
 //
 // Run: qs -p ~/.config/hypr/apps/quickshell/controlcenter
 
@@ -73,6 +73,7 @@ ShellRoot {
     readonly property string iconFont: Theme.iconFont
 
     property bool shown: false
+    readonly property bool memoryBusy: hotspot.busy || privacy.busy || pendingNetwork !== null
     VoiceService { id: voice }
     PersistentProperties {
         id: sessionState
@@ -89,7 +90,7 @@ ShellRoot {
     property bool audioExpanded: false
     property bool brightnessExpanded: false
     property bool fanExpanded: false
-    // auto | normal | max — see scripts/fan-control.sh for what each resolves to.
+    // auto | normal | max — see scripts/fan-control.lua for what each resolves to.
 
     // .../hypr — this config lives at hypr/apps/quickshell/controlcenter.
     readonly property string riceDir: Quickshell.shellPath("../../..")
@@ -161,7 +162,7 @@ ShellRoot {
     // ---- eye comfort ----
     EyeComfortService {
         id: eyeComfort
-        script: root.riceDir + "/apps/waybar/scripts/eye-comfort-toggle.sh"
+        script: root.riceDir + "/apps/waybar/scripts/eye-comfort-toggle.lua"
         // Polling only while the section is open keeps a pgrep off the
         // critical path the rest of the time.
         active: root.shown && root.brightnessExpanded
@@ -171,12 +172,32 @@ ShellRoot {
     // ---- privacy ----
     PrivacyService {
         id: privacy
-        script: root.riceDir + "/scripts/privacy-control.py"
+        script: root.riceDir + "/scripts/privacy-control.lua"
         active: root.shown && root.page === "privacy"
     }
 
 
     // ---- network ----
+    HotspotService {
+        id: hotspot
+        script: root.riceDir + "/lib/domain/hotspot.lua"
+        active: root.shown && root.page === "wifi"
+        onChanged: {
+            waybar.repaint(waybar.wifi);
+            root.syncWifiScanner();
+        }
+        onBusyChanged: root.syncWifiScanner()
+    }
+
+    function syncWifiScanner() {
+        if (wifiDevice) wifiDevice.scannerEnabled = root.shown && page === "wifi"
+            && Networking.wifiEnabled && !hotspot.enabled && !hotspot.busy;
+        if (hotspot.enabled || hotspot.busy) {
+            wifiScanning = false;
+            wifiScanPulse.stop();
+        }
+    }
+
     readonly property var wifiDevice: {
         const devices = Networking.devices.values;
         for (let i = 0; i < devices.length; i++) {
@@ -236,7 +257,7 @@ ShellRoot {
 
     function rescanWifi() {
         const d = wifiDevice;
-        if (!d || !Networking.wifiEnabled) return;
+        if (!d || !Networking.wifiEnabled || hotspot.enabled || hotspot.busy) return;
         // Bouncing the scanner is what forces NetworkManager to go look again.
         d.scannerEnabled = false;
         d.scannerEnabled = true;
@@ -347,7 +368,7 @@ ShellRoot {
     // presented as a three-way setting.
     FanService {
         id: fan
-        script: root.riceDir + "/scripts/fan-control.sh"
+        script: root.riceDir + "/scripts/fan-control.lua"
     }
 
 
@@ -366,10 +387,10 @@ ShellRoot {
     // waybar only repaints it on RTMIN+10. Without this the bar kept showing
     // whatever mode it was last told about by SUPER+P.
     //
-    // The cache is written through performance-mode.sh rather than by echoing
+    // The cache is written through performance-mode.lua rather than by echoing
     // into a path from here. It used to be a fixed /tmp/waybar-performance-mode
     // — a predictable name in a world-writable directory, and the wrong tree
-    // for something meant to survive a reboot. lib/os/state.sh owns it now,
+    // for something meant to survive a reboot. lib/lua/rice/system.lua owns it now,
     // and having exactly one writer is what keeps the two in step.
     Process { id: waybarSync }
 
@@ -379,7 +400,7 @@ ShellRoot {
         else if (PowerProfiles.profile === PowerProfile.PowerSaver) mode = "battery";
 
         waybarSync.running = false;
-        waybarSync.command = [root.riceDir + "/apps/waybar/scripts/performance-mode.sh",
+        waybarSync.command = [root.riceDir + "/apps/waybar/scripts/performance-mode.lua",
                               "cache", mode];
         waybarSync.running = true;
     }
@@ -401,27 +422,27 @@ ShellRoot {
         fan.apply();
     }
 
-    // ---- screenshot (same capture as the keybind: scripts/screenshot.sh) ----
+    // ---- screenshot (same capture as the keybind: scripts/screenshot.lua) ----
     // The panel closes first and slurp starts a beat later, so the panel is
     // neither in the shot nor covering the area being picked.
     Process { id: screenshotProc }
 
     function takeScreenshot() {
         root.close();
-        screenshotProc.command = ["sh", "-c", "sleep 0.25; exec \"$0\" selection",
-                                  root.riceDir + "/scripts/screenshot.sh"];
+        screenshotProc.command = [root.riceDir + "/scripts/screenshot.lua",
+                                  "selection", "--delay"];
         screenshotProc.startDetached();
     }
 
-    // ---- power actions (mirrors scripts/power-menu.sh) ----
+    // ---- power actions (mirrors scripts/power-menu.lua) ----
     Process { id: powerProc }
 
     function powerAction(what) {
         let cmd;
         switch (what) {
-        case "shutdown": cmd = [root.riceDir + "/scripts/mogger-shutdown.sh"]; break;
+        case "shutdown": cmd = [root.riceDir + "/scripts/mogger-shutdown.lua"]; break;
         case "reboot":   cmd = ["systemctl", "reboot"]; break;
-        case "logout":   cmd = [root.riceDir + "/scripts/power-menu.sh", "logout"]; break;
+        case "logout":   cmd = [root.riceDir + "/scripts/power-menu.lua", "logout"]; break;
         case "lock":     cmd = ["hyprlock", "-c",
                                 root.riceDir + "/apps/hyprlock/hyprlock.conf"]; break;
         default: return;
@@ -449,13 +470,14 @@ ShellRoot {
 
     // ---- navigation ----
     // Scanning is expensive, so it runs only while the matching page is open.
+    onShownChanged: syncWifiScanner()
     onPageChanged: {
         if (page === "privacy") privacy.refresh();
-        if (wifiDevice) wifiDevice.scannerEnabled = (page === "wifi") && Networking.wifiEnabled;
+        syncWifiScanner();
         if (btAdapter) btAdapter.discovering = (page === "bluetooth") && btOn;
         if (page !== "wifi") cancelPsk();
         // Opening a page counts as asking it to look.
-        if (page === "wifi" && Networking.wifiEnabled) {
+        if (page === "wifi" && Networking.wifiEnabled && !hotspot.enabled && !hotspot.busy) {
             wifiScanning = true;
             wifiScanPulse.restart();
         }
@@ -1521,6 +1543,7 @@ ShellRoot {
                         title: "Wi-Fi"
                         on: Networking.wifiEnabled
                         note: root.wifiScanning ? "scanning…" : ""
+                        enabled: !hotspot.busy
                         onSwitched: Networking.wifiEnabled = !Networking.wifiEnabled
                     }
 
@@ -1532,7 +1555,7 @@ ShellRoot {
 
                     Text {
                         width: parent.width
-                        visible: !Networking.wifiEnabled || root.wifiNetworks.length === 0
+                        visible: !hotspot.enabled && (!Networking.wifiEnabled || root.wifiNetworks.length === 0)
                         text: !Networking.wifiEnabled
                             ? "Wi-Fi is off"
                             : (root.wifiScanning ? "Searching for networks…" : "No networks found")
@@ -1545,7 +1568,8 @@ ShellRoot {
 
                     ListView {
                         width: parent.width
-                        visible: Networking.wifiEnabled && root.wifiNetworks.length > 0
+                        visible: Networking.wifiEnabled && !hotspot.enabled && root.wifiNetworks.length > 0
+                        enabled: !hotspot.busy
                         height: visible
                             ? Math.min(root.wifiNetworks.length * root.listRowHeight, root.listMaxHeight)
                             : 0
@@ -1741,7 +1765,8 @@ ShellRoot {
                     // Search for new networks.
                     ListRow {
                         width: parent.width
-                        visible: Networking.wifiEnabled
+                        visible: Networking.wifiEnabled && !hotspot.enabled
+                        enabled: !hotspot.busy
                         height: visible ? root.listRowHeight : 0
                         glyph: "󰑓"
                         title: root.wifiScanning ? "Searching…" : "Search for networks"
@@ -1752,7 +1777,8 @@ ShellRoot {
                     // Forget is only meaningful for a saved network.
                     ListRow {
                         width: parent.width
-                        visible: root.wifiNetworks.some(n => n.connected)
+                        visible: !hotspot.enabled && root.wifiNetworks.some(n => n.connected)
+                        enabled: !hotspot.busy
                         height: visible ? root.listRowHeight : 0
                         glyph: "󰩹"
                         title: "Forget this network"
@@ -1762,6 +1788,125 @@ ShellRoot {
                                 if (nets[i].connected) { nets[i].forget(); return; }
                             }
                         }
+                    }
+                    // Hotspot stays at the bottom of the Wi-Fi page.
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: root.edge
+                    }
+
+                    Item {
+                        width: parent.width
+                        height: 48
+
+                        Text {
+                            id: hotspotGlyph
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 22
+                            text: "󰀂"
+                            color: hotspot.enabled ? "#ff69b4" : root.fg
+                            font.family: root.iconFont
+                            font.pixelSize: 17
+                        }
+
+                        Column {
+                            anchors.left: hotspotGlyph.right
+                            anchors.leftMargin: 8
+                            anchors.right: hotspotToggle.left
+                            anchors.rightMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 3
+                            Text {
+                                text: "Hotspot"
+                                color: hotspot.enabled ? "#ff69b4" : root.fg
+                                font.family: root.uiFont
+                                font.pixelSize: 12
+                            }
+                            Text {
+                                width: parent.width
+                                text: hotspot.busy
+                                    ? (hotspot.action === "start" ? "Starting…" : hotspot.action === "stop" ? "Stopping…" : "Loading…")
+                                    : hotspot.enabled
+                                        ? "On · " + hotspot.state.ssid + (hotspot.state.band === "a" ? " · 5 GHz" : " · 2.4 GHz")
+                                        : hotspot.state.available ? "Off · share your internet over Wi-Fi" : "Unavailable"
+                                color: root.muted
+                                font.family: root.uiFont
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                            }
+                        }
+
+                        Toggle {
+                            id: hotspotToggle
+                            anchors.right: parent.right
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            on: hotspot.enabled
+                            enabled: !hotspot.busy && (hotspot.state.available === true || hotspot.enabled)
+                            opacity: enabled ? 1 : 0.4
+                            onSwitched: {
+                                root.cancelPsk();
+                                hotspot.run(hotspot.enabled ? "stop" : "start");
+                            }
+                        }
+                    }
+
+                    Text {
+                        width: parent.width - 20
+                        x: 10
+                        visible: !hotspot.enabled
+                        text: "Uses this Wi-Fi adapter; its current Wi-Fi connection will disconnect. Keep Ethernet or USB tethering connected for internet."
+                        color: root.faint
+                        font.family: root.uiFont
+                        font.pixelSize: 10
+                        wrapMode: Text.WordWrap
+                    }
+
+                    ListRow {
+                        width: parent.width
+                        visible: !!hotspot.state.uuid
+                        enabled: !hotspot.busy
+                        glyph: "󰌾"
+                        title: hotspot.state.ssid || "Hotspot credentials"
+                        note: hotspot.password ? "Hide password and QR code" : "Show password and QR code"
+                        trailing: hotspot.password ? "󰈉" : "󰈈"
+                        onClicked: {
+                            if (hotspot.password) hotspot.hideCredentials();
+                            else hotspot.run("credentials");
+                        }
+                    }
+
+                    HotspotCredentials {
+                        width: parent.width
+                        visible: hotspot.password !== ""
+                        ssid: hotspot.credentialSsid
+                        password: hotspot.password
+                        qr: hotspot.qr
+                    }
+
+                    ListRow {
+                        width: parent.width
+                        visible: !!hotspot.state.uuid
+                        enabled: !hotspot.busy
+                        glyph: "󰒓"
+                        title: "Hotspot settings"
+                        note: "Change the name or password"
+                        trailing: "󰅂"
+                        onClicked: hotspot.run("edit")
+                    }
+
+                    Text {
+                        width: parent.width - 20
+                        x: 10
+                        visible: text !== ""
+                        text: hotspot.error || hotspot.state.error || hotspot.message
+                        color: (hotspot.error || hotspot.state.error) ? root.danger : root.muted
+                        font.family: root.uiFont
+                        font.pixelSize: 11
+                        wrapMode: Text.WordWrap
                     }
                 }
 

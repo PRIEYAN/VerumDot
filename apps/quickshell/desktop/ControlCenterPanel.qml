@@ -1,0 +1,1 @@
+../controlcenter/shell.qml

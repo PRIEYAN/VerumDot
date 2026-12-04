@@ -217,6 +217,19 @@ tooltip label {
   color: rgba(255, 255, 255, 0.40);
 }
 
+/* Active sharing: white glyph and fine white underline over the bar glass. */
+#custom-wifi.hotspot,
+#custom-wifi.hotspot:hover {
+  background-color: transparent;
+  color: #ffffff;
+  border: none;
+  border-bottom: 0.5px solid #ffffff;
+}
+
+#custom-wifi.hotspot label {
+  color: #ffffff;
+}
+
 #custom-power { font-size: 14px; padding: 0 12px 0 10px; margin-right: 5px; }
 #custom-power:hover { color: rgba(255, 105, 97, 0.95); background: rgba(255, 255, 255, 0.08); }
 

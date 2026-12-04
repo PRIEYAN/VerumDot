@@ -20,26 +20,26 @@ A PR that adds a color is not a small PR. Open an issue first.
 ## Practical rules
 
 - **Portable paths.** Never hardcode `/home/prieyan`. Source
-  `scripts/_paths.sh` and use `$HYPR_DIR`. A grep for your own username before
+  `lib/lua/rice/paths.lua`. A grep for your own username before
   you push is a good habit.
-- **Shell scripts** are `#!/usr/bin/env bash`, and should pass
-  `shellcheck -x`. Fail gracefully when a binary is missing — not everyone has
+- **Runtime scripts** use `#!/usr/bin/env luajit` and shared Lua modules.
+  Run `luajit tests/run.lua`. Fail gracefully when a binary is missing — not everyone has
   `cpupower` or `hyprsunset`.
 - **New dependency?** Add it to `packages.txt` *and* to the matching
-  `pkgs_for` / `aur_for` group in `setup.sh`. The installer is the source of
+  package groups in `lib/lua/rice/installer.lua`. The installer is the source of
   truth; `packages.txt` is the human-readable mirror.
 - **Comment the non-obvious.** The existing scripts explain *why*
-  (see the redshift-vs-hyprsunset note in `eye-comfort-toggle.sh`). Match that.
+  (see the redshift-vs-hyprsunset note in `eye-comfort-toggle.lua`). Match that.
 
 ## Testing a change
 
 ```bash
-./setup.sh --dry-run     # prints the plan, touches nothing
+./setup.lua --dry-run     # prints the plan, touches nothing
 Hyprland --verify-config -c ~/.config/hypr/hyprland.lua   # check Lua config edits
 hyprctl reload           # reload the compositor after config edits
 ```
 
-For installer changes, test in a VM or container if you can. `setup.sh` backs
+For installer changes, test in a VM or container if you can. `setup.lua` backs
 up everything it replaces as `<path>.bak.<timestamp>`, but a fresh machine is
 the only honest test.
 

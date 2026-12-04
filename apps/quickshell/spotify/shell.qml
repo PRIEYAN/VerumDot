@@ -253,6 +253,8 @@ ShellRoot {
                         anchors.fill: parent
                         source: root.player ? root.player.trackArtUrl : ""
                         fillMode: Image.PreserveAspectCrop
+                        sourceSize.width: Math.ceil(width * (panel.screen?.devicePixelRatio || 1))
+                        sourceSize.height: Math.ceil(height * (panel.screen?.devicePixelRatio || 1))
                         asynchronous: true
                         cache: true
                         smooth: true

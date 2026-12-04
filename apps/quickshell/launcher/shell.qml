@@ -106,7 +106,8 @@ ShellRoot {
 
     function launch() {
         if (results.length === 0 || selected >= results.length) return;
-        results[selected].execute();
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/launch-desktop.lua",
+                                results[selected].id]);
         close();
     }
 

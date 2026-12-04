@@ -16,7 +16,7 @@ end
 -- NOTE: AnyDesk inherits these and renders broken widgets (blank checkboxes/
 -- radios/buttons) since it doesn't expect Kvantum styling hooks. It has a
 -- ~/.local/share/applications/anydesk.desktop override that launches it via
--- scripts/anydesk-launch.sh, which unsets these two vars just for AnyDesk.
+-- scripts/anydesk-launch.lua, which unsets these two vars just for AnyDesk.
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_STYLE_OVERRIDE", "kvantum")
 
@@ -26,7 +26,7 @@ hl.env("QT_STYLE_OVERRIDE", "kvantum")
 -- with raised header tiles and a Preferences dialog whose toggle groups and
 -- radio rows fell apart. GTK3 apps (nm-connection-editor, blueman, the portal
 -- file chooser) get dark Adwaita from gsettings + settings.ini instead
--- (scripts/theme-install.sh sets both).
+-- (scripts/theme-install.lua sets both).
 
 -- Custom wallpaper folder, for scripts launched by Hyprland.
 if settings.wallpaper_dir then

@@ -5,7 +5,7 @@
 // object coalesces a drag into a single write and never has two in flight.
 //
 // The shell script is the only thing that actually touches hyprsunset (see
-// lib/domain/eyecomfort.sh); this is a client of it, so the bar toggle and
+// lib/lua/rice/hardware.lua); this is a client of it, so the bar toggle and
 // this panel cannot disagree about what is running.
 
 import QtQuick
@@ -14,7 +14,7 @@ import Quickshell.Io
 QtObject {
     id: service
 
-    // Absolute path to apps/waybar/scripts/eye-comfort-toggle.sh.
+    // Absolute path to apps/waybar/scripts/eye-comfort-toggle.lua.
     required property string script
 
     // Poll only while the panel section that shows this is actually open.

@@ -14,14 +14,14 @@
 ;; ─────────────────────────────────────────────────────────────────────
 
 (defvar SD "$HOME/.config/hypr/scripts/eww")
-(defvar CAL "$HOME/.config/hypr/scripts/eww-cal.sh")
+(defvar CAL "$HOME/.config/hypr/scripts/eww-cal.lua")
 
 ;; ─── polled data variables (literal paths — no ${SD} here) ────────────
-(defpoll vol_state   :interval "1s" :initial '{"volume":0,"muted":false}' "$HOME/.config/hypr/scripts/eww/vol-data.sh")
+(defpoll vol_state   :interval "1s" :initial '{"volume":0,"muted":false}' "$HOME/.config/hypr/scripts/eww/vol-data.lua")
 
 ;; ─── UI-only state ────────────────────────────────────────────────────
 (defvar cal_offset 0)                 ;; month offset for the calendar
-;; cal_data is driven only by eww-cal.sh (reset/prev/next), never polled,
+;; cal_data is driven only by eww-cal.lua (reset/prev/next), never polled,
 ;; so month navigation is not clobbered on an interval.
 (defvar cal_data '{"label":"","weeks":[]}')
 
@@ -37,18 +37,18 @@
       (label :class "vol-pct" :text "${vol_state.volume}%"))
     (box :space-evenly false :spacing 10
       (button :class {vol_state.muted ? "vol-mute on" : "vol-mute"}
-              :onclick "${SD}/vol-action.sh mute &"
+              :onclick "${SD}/vol-action.lua mute &"
         (label :text {vol_state.muted ? "󰝟" : "󰕾"}))
       (scale :class "vol-scale" :hexpand true :min 0 :max 150
              :value {vol_state.volume}
-             :onchange "${SD}/vol-action.sh set {} &"))))
+             :onchange "${SD}/vol-action.lua set {} &"))))
 
 ;; ═══════════════════════════════════════════════════════════════════════
 ;; POWER PANEL
 ;; ═══════════════════════════════════════════════════════════════════════
 
 (defwidget power-btn [icon name action danger]
-  (button :class {danger ? "power-cell danger" : "power-cell"} :onclick "${SD}/power-action.sh ${action} &"
+  (button :class {danger ? "power-cell danger" : "power-cell"} :onclick "${SD}/power-action.lua ${action} &"
     (box :orientation "v" :space-evenly false :spacing 4
       (label :class "power-glyph" :text icon)
       (label :class "power-label" :text name))))

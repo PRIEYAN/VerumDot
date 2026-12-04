@@ -58,7 +58,7 @@ center({ class = "^(.*SpotifyCenter.*)$" }, "340 470", LEFT)
 center({ title = "^(Spotify Center)$" },    "340 470", LEFT)
 
 
--- AnyDesk: themed via GTK (see scripts/anydesk-launch.sh and
+-- AnyDesk: themed via GTK (see scripts/anydesk-launch.lua and
 -- apps/theme/gtk-3.0/gtk.css). Keep a thin border so the top edge still reads
 -- as a window boundary against the black waybar strip. Blur comes from the
 -- global decoration.blur block — there is no per-window blur effect.
@@ -90,7 +90,7 @@ hl.window_rule({
 })
 
 -- Kate: same again. Its NautilusGlass Kvantum theme paints its own
--- pure-black glass (scripts/theme-install.sh).
+-- pure-black glass (scripts/theme-install.lua).
 hl.window_rule({ match = { class = "^(org.kde.kate)$" }, opacity = "1.0 1.0" })
 
 -- Kitty: same reasoning. The terminal draws its own glass (background_opacity

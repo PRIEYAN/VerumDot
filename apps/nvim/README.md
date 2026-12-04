@@ -84,7 +84,7 @@ lua/
 
 ## Install
 
-`setup.sh` does it (`--no-nvim` to opt out). By hand:
+`setup.lua` does it (`--no-nvim` to opt out). By hand:
 
 ```sh
 ln -sfn ~/.config/hypr/apps/nvim/lua/verum             ~/.config/nvim/lua/verum

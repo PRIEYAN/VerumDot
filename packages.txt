@@ -1,9 +1,8 @@
 # VerumDot — dependency manifest
 #
-# This file documents what ./setup.sh installs. The installer is the source of
-# truth (see pkgs_for / aur_for in setup.sh); groups here mirror the ones the
-# wizard offers. Core is always installed, every other group is a checkbox.
-
+# This file documents what ./setup.lua installs. The installer is the source of
+# truth (see lib/lua/rice/installer.lua); groups here mirror the ones the
+# wizard offers. Core is always installed, every other group is selected in the wizard.
 # ── core (always) ──────────────────────────────────────────────────────
 hyprland
 awww                # wallpaper daemon (cross-fades between wallpapers)
@@ -17,10 +16,13 @@ rofi
 quickshell          # spotify dropdown card (apps/quickshell/spotify)
 mako
 jq
+lua
+luajit
+qrencode
+dnsmasq
 inotify-tools
 curl
 rsync
-
 # ── audio ──────────────────────────────────────────────────────────────
 pipewire
 pipewire-pulse
@@ -28,38 +30,33 @@ pipewire-alsa
 wireplumber
 pamixer
 playerctl
-
 # ── capture ────────────────────────────────────────────────────────────
 grim
 slurp
 swappy
 wl-clipboard
-
 # ── network + bluetooth ────────────────────────────────────────────────
 networkmanager
 network-manager-applet
+nm-connection-editor
 bluez
 bluez-utils
 blueman
-
 # ── power / brightness ─────────────────────────────────────────────────
 brightnessctl
 power-profiles-daemon
 upower
 hyprsunset          # eye comfort mode (3000K warm tint via the compositor)
 cpupower            # performance-mode governor switching (SUPER+P)
-
 # ── theming (PureBlackGlass targets) ───────────────────────────────────
 kvantum
 qt6ct
-
 # ── fonts ──────────────────────────────────────────────────────────────
 ttf-jetbrains-mono-nerd
 ttf-iosevka-nerd
 ttf-nerd-fonts-symbols
 noto-fonts
 noto-fonts-emoji
-
 # ── desktop apps (the wizard lets you swap each one) ───────────────────
 # terminal:     kitty | alacritty | foot | wezterm | ghostty
 # browser:      firefox | chromium | brave-bin (AUR) | zen-browser-bin (AUR)
@@ -70,12 +67,10 @@ noto-fonts-emoji
 kitty
 firefox
 nautilus
-
-# ── AUR (yay / paru; setup.sh can bootstrap yay-bin) ───────────────────
+# ── AUR (yay / paru; setup.lua can bootstrap yay-bin) ───────────────────
 spotify
 kora-icon-theme
 qt5ct
 visual-studio-code-bin
-
 # ── optional, off by default ───────────────────────────────────────────
 # eww   legacy volume/power/calendar panels; rofi versions replaced them

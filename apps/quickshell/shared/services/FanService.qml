@@ -10,7 +10,7 @@
 //   normal  always the BIOS curve, even in performance mode
 //   max     always pinned, even on battery
 //
-// lib/domain/fan.sh owns the sysfs write and the persisted choice; this only
+// lib/lua/rice/hardware.lua owns the sysfs write and the persisted choice; this only
 // reads and drives it, so SUPER+P and this panel cannot disagree.
 
 import QtQuick
@@ -19,7 +19,7 @@ import Quickshell.Io
 QtObject {
     id: service
 
-    // Absolute path to scripts/fan-control.sh.
+    // Absolute path to scripts/fan-control.lua.
     required property string script
 
     readonly property var modes: ["auto", "normal", "max"]
@@ -61,7 +61,7 @@ QtObject {
 
     // On "auto" the resolved pwm depends on the power mode, so a mode change
     // has to re-run the resolution. Harmless on "normal" and "max" —
-    // fan-control.sh skips the write when the node already holds that value.
+    // fan-control.lua skips the write when the node already holds that value.
     function apply() {
         _apply.running = false;
         _apply.command = [service.script, "apply"];

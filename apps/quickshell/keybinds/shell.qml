@@ -3,7 +3,7 @@
 // Keybinding cheat sheet — SUPER+I.
 //
 // One solid black card holding every bind in this rice, grouped into columns.
-// The list is not hardcoded: scripts/keybinds-dump.py runs hyprland.lua (and
+// The list is not hardcoded: scripts/keybinds-dump.lua runs hyprland.lua (and
 // every module it requires) on each open, so a bind added to the config shows up
 // here without touching this file.
 //
@@ -112,7 +112,7 @@ ShellRoot {
     // Re-read the config on every open: edit a bind, reopen, see it.
     Process {
         id: dump
-        command: ["python3", root.riceDir + "/scripts/keybinds-dump.py"]
+        command: ["luajit", root.riceDir + "/scripts/keybinds-dump.lua"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

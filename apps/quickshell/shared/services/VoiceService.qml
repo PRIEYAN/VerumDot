@@ -5,7 +5,7 @@ import Quickshell.Io
 QtObject {
     id: service
     property var state: ({enabled: false, phase: "off", mode: "hold", error: "", transcript: ""})
-    readonly property string script: Quickshell.env("HOME") + "/.config/hypr/scripts/voice-agent.sh"
+    readonly property string script: Quickshell.env("HOME") + "/.config/hypr/scripts/voice-agent.lua"
     readonly property bool busy: writer.running
     property var pending: null
     readonly property string label: {

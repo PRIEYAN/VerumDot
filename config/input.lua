@@ -8,11 +8,11 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 -- 4-finger swipe down: close it again (always allowed).
 hl.gesture({
     fingers = 4, direction = "up",
-    action = function() hl.dispatch(hl.dsp.exec_cmd(scripts .. "/hidden-workspace-open.sh")) end,
+    action = function() hl.dispatch(hl.dsp.exec_cmd(scripts .. "/hidden-workspace-open.lua")) end,
 })
 hl.gesture({
     fingers = 4, direction = "down",
-    action = function() hl.dispatch(hl.dsp.exec_cmd(scripts .. "/hidden-workspace-close.sh")) end,
+    action = function() hl.dispatch(hl.dsp.exec_cmd(scripts .. "/hidden-workspace-close.lua")) end,
 })
 
 -- Hair-trigger workspace swipe: a short flick commits instead of requiring a

@@ -1,4 +1,4 @@
--- Per-machine choices. setup.sh rewrites the values in this file (one
+-- Per-machine choices. setup.lua rewrites the values in this file (one
 -- `key = value` per line, so a sed can find each one); everything else in
 -- config/ reads from here instead of hard-coding them.
 
@@ -19,11 +19,11 @@ return {
     monitor_position = "auto",
     monitor_scale    = "1.0",
 
-    -- Exports __GLX_VENDOR_LIBRARY_NAME=nvidia. setup.sh turns this off on
+    -- Exports __GLX_VENDOR_LIBRARY_NAME=nvidia. setup.lua turns this off on
     -- Intel/AMD machines.
     nvidia = true,
 
-    -- setup.sh turns this on: pushes the session environment into systemd
+    -- setup.lua turns this on: pushes the session environment into systemd
     -- and starts hyprpolkitagent at login.
     session_env = false,
 

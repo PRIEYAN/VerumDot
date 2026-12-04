@@ -1,7 +1,7 @@
 /*
  * Wallpaper picker theme: pure-black background, grid of large image
  * previews, no filenames. Icons come from the rofi rows built by
- * wallpaper-center.sh ("name\0icon\x1f/path").
+ * wallpaper-center.lua ("name\0icon\x1f/path").
  */
 
 configuration {

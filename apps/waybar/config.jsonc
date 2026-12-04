@@ -43,29 +43,29 @@
   },
 
   "custom/clock": {
-    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/clock-status.sh",
+    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/clock-status.lua",
     "return-type": "json",
-    "on-click": "${HOME}/.config/hypr/scripts/calendar-popup.sh"
+    "on-click": "${HOME}/.config/hypr/scripts/calendar-popup.lua"
   },
 
   "custom/app_info": {
-    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/app-info.sh",
+    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/app-info.lua",
     "interval": 1,
     "return-type": "json",
     "max-length": 32,
-    "on-click": "${HOME}/.config/hypr/scripts/app-launcher.sh"
+    "on-click": "${HOME}/.config/hypr/scripts/app-launcher.lua"
   },
 
   "custom/spotify": {
-    "exec": "${HOME}/.config/hypr/scripts/waybar-spotify.sh",
+    "exec": "${HOME}/.config/hypr/scripts/waybar-spotify.lua",
     "interval": 2,
     // Repainted on demand by domain/player after a transport action, so the
-    // 2s poll is only a backstop. See WAYBAR_SIGNAL in lib/ui/waybar.sh.
+    // 2s poll is only a backstop. See WAYBAR_SIGNAL in lib/lua/rice/system.lua.
     "signal": 12,
     "return-type": "json",
     "max-length": 40,
-    "on-click": "${HOME}/.config/hypr/scripts/waybar-spotify.sh menu",
-    "on-click-middle": "${HOME}/.config/hypr/scripts/waybar-spotify.sh toggle",
+    "on-click": "${HOME}/.config/hypr/scripts/waybar-spotify.lua menu",
+    "on-click-middle": "${HOME}/.config/hypr/scripts/waybar-spotify.lua toggle",
     "on-scroll-up": "playerctl -p spotify next",
     "on-scroll-down": "playerctl -p spotify previous"
   },
@@ -74,27 +74,27 @@
     "exec": "printf '{\"text\":\"⌖\",\"tooltip\":\"App launcher\"}'",
     "interval": "once",
     "return-type": "json",
-    "on-click": "${HOME}/.config/hypr/scripts/app-launcher.sh"
+    "on-click": "${HOME}/.config/hypr/scripts/app-launcher.lua"
   },
 
-  "custom/ws1": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 1", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 1" },
-  "custom/ws2": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 2", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 2" },
-  "custom/ws3": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 3", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 3" },
-  "custom/ws4": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 4", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 4" },
-  "custom/ws5": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 5", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 5" },
-  "custom/ws6": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 6", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 6" },
-  "custom/ws7": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 7", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 7" },
-  "custom/ws8": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 8", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 8" },
-  "custom/ws9": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 9", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 9" },
-  // Overflow slots. hypr-tabs.sh emits empty text for a workspace that
+  "custom/ws1": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 1", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 1" },
+  "custom/ws2": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 2", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 2" },
+  "custom/ws3": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 3", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 3" },
+  "custom/ws4": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 4", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 4" },
+  "custom/ws5": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 5", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 5" },
+  "custom/ws6": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 6", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 6" },
+  "custom/ws7": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 7", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 7" },
+  "custom/ws8": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 8", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 8" },
+  "custom/ws9": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 9", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 9" },
+  // Overflow slots. hypr-tabs.lua emits empty text for a workspace that
   // does not exist yet and waybar hides a module with empty text, so these
   // stay invisible until you actually swipe past 9. Fourteen is the ceiling:
   // each slot is a live process, so the row is bounded rather than infinite.
-  "custom/ws10": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 10", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 10" },
-  "custom/ws11": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 11", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 11" },
-  "custom/ws12": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 12", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 12" },
-  "custom/ws13": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 13", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 13" },
-  "custom/ws14": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.sh 14", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.sh 14" },
+  "custom/ws10": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 10", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 10" },
+  "custom/ws11": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 11", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 11" },
+  "custom/ws12": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 12", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 12" },
+  "custom/ws13": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 13", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 13" },
+  "custom/ws14": { "exec": "${HOME}/.config/hypr/apps/waybar/scripts/hypr-tabs.lua 14", "return-type": "json", "on-click": "${HOME}/.config/hypr/scripts/goto-workspace.lua 14" },
 
   "custom/sep1": { "exec": "echo '│'", "interval": "once", "tooltip": false },
   "custom/sep2": { "exec": "echo '│'", "interval": "once", "tooltip": false },
@@ -103,30 +103,30 @@
   // Glyph only; the connected network / device is in the hover tooltip and the
   // full controls live in the quickshell control centre (top-right hot corner).
   "custom/bluetooth": {
-    "exec": "${HOME}/.config/hypr/scripts/waybar-bluetooth.sh",
+    "exec": "${HOME}/.config/hypr/scripts/waybar-bluetooth.lua",
     "interval": 10,
     "signal": 9,
     "return-type": "json",
     "max-length": 3,
-    "on-click": "${HOME}/.config/hypr/scripts/waybar-bluetooth.sh panel"
+    "on-click": "${HOME}/.config/hypr/scripts/waybar-bluetooth.lua panel"
   },
 
   "custom/wifi": {
-    "exec": "${HOME}/.config/hypr/scripts/waybar-wifi.sh",
+    "exec": "${HOME}/.config/hypr/scripts/waybar-wifi.lua",
     "interval": 10,
     "signal": 8,
     "return-type": "json",
     "max-length": 3,
-    "on-click": "${HOME}/.config/hypr/scripts/waybar-wifi.sh panel"
+    "on-click": "${HOME}/.config/hypr/scripts/waybar-wifi.lua panel"
   },
   "custom/power": {
-    "exec": "${HOME}/.config/hypr/scripts/power-menu.sh",
+    "exec": "${HOME}/.config/hypr/scripts/power-menu.lua",
     "interval": 5,
     "return-type": "json",
-    "on-click": "${HOME}/.config/hypr/scripts/qs-toggle.sh controlcenter controlcenter"
+    "on-click": "${HOME}/.config/hypr/scripts/qs-toggle.lua controlcenter controlcenter"
   },
   "custom/battery": {
-    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/battery-status.sh",
+    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/battery-status.lua",
     "interval": 5,
     "signal": 10,
     "return-type": "json",
@@ -135,39 +135,39 @@
     "max-length": 14
   },
   "custom/volume": {
-    "exec": "${HOME}/.config/hypr/scripts/waybar-volume.sh --watch",
+    "exec": "${HOME}/.config/hypr/scripts/waybar-volume.lua --watch",
     "return-type": "json",
     "max-length": 8,
-    "on-click": "${HOME}/.config/hypr/scripts/volume-control.sh mute",
-    "on-scroll-up": "${HOME}/.config/hypr/scripts/volume-control.sh up",
-    "on-scroll-down": "${HOME}/.config/hypr/scripts/volume-control.sh down"
+    "on-click": "${HOME}/.config/hypr/scripts/volume-control.lua mute",
+    "on-scroll-up": "${HOME}/.config/hypr/scripts/volume-control.lua up",
+    "on-scroll-down": "${HOME}/.config/hypr/scripts/volume-control.lua down"
   },
   "custom/brightness": {
-    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/brightness-status.sh --watch",
+    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/brightness-status.lua --watch",
     "return-type": "json",
     "max-length": 8,
-    "on-click": "${HOME}/.config/hypr/apps/waybar/scripts/eye-comfort-toggle.sh",
-    "on-scroll-up": "${HOME}/.config/hypr/apps/waybar/scripts/brightness-adjust.sh up",
-    "on-scroll-down": "${HOME}/.config/hypr/apps/waybar/scripts/brightness-adjust.sh down"
+    "on-click": "${HOME}/.config/hypr/apps/waybar/scripts/eye-comfort-toggle.lua",
+    "on-scroll-up": "${HOME}/.config/hypr/apps/waybar/scripts/brightness-adjust.lua up",
+    "on-scroll-down": "${HOME}/.config/hypr/apps/waybar/scripts/brightness-adjust.lua down"
   },
   "custom/mic": {
-    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/mic-status.sh",
+    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/mic-status.lua",
     "interval": 2,
     "signal": 3,
     "return-type": "json",
     "max-length": 4,
-    "on-click": "${HOME}/.config/hypr/apps/waybar/scripts/mic-toggle.sh"
+    "on-click": "${HOME}/.config/hypr/apps/waybar/scripts/mic-toggle.lua"
   },
   "custom/processes": {
     "format": "▼",
     "tooltip-format": "Running processes",
-    "on-click": "${HOME}/.config/hypr/scripts/qs-toggle.sh processes processes"
+    "on-click": "${HOME}/.config/hypr/scripts/qs-toggle.lua processes processes"
   },
   "custom/stay_awake": {
-    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/stay-awake.sh",
+    "exec": "${HOME}/.config/hypr/apps/waybar/scripts/stay-awake.lua",
     "return-type": "json",
     "interval": 2,
     "signal": 11,
-    "on-click": "${HOME}/.config/hypr/apps/waybar/scripts/stay-awake.sh toggle"
+    "on-click": "${HOME}/.config/hypr/apps/waybar/scripts/stay-awake.lua toggle"
   }
 }
