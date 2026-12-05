@@ -8,6 +8,8 @@ hyprland
 awww                # wallpaper daemon (cross-fades between wallpapers)
 hypridle
 hyprlock
+librsvg             # live Spotify lock-screen card renderer
+ffmpeg              # album-art palette extraction (also installed by core)
 hyprcursor
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk

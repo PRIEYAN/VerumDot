@@ -70,6 +70,17 @@ local function exec_child(args,options,parent,stdin_fd,stdout_fd,stderr_fd)
     if stdout_fd then C.dup2(stdout_fd,1) end
     if stderr_fd then C.dup2(stderr_fd,2) end
     if options.cwd and C.chdir(options.cwd)~=0 then C._exit(126) end
+    if options.stdin_file then
+        local fd=C.open(options.stdin_file,524288) -- read-only, close-on-exec
+        if fd<0 then C._exit(126) end
+        if C.dup2(fd,0)<0 then C._exit(126) end
+        if fd~=0 then C.close(fd) end
+    end
+    if options.quiet then
+        local fd=C.open('/dev/null',524290)
+        if fd<0 or C.dup2(fd,1)<0 or C.dup2(fd,2)<0 then C._exit(126) end
+        if fd>2 then C.close(fd) end
+    end
     for key,value in pairs(options.env or {}) do if value==false then C.unsetenv(key) else C.setenv(key,tostring(value),1) end end
     local argv=ffi.new('char *[?]',#args+1)
     for i,value in ipairs(args) do argv[i-1]=ffi.cast('char*',value) end
@@ -77,6 +88,8 @@ local function exec_child(args,options,parent,stdin_fd,stdout_fd,stderr_fd)
 end
 function M.spawn(args,options)
     options=options or {};assert(#args>0,'empty command')
+    assert(not options.stdin_file or options.inherit,'stdin_file requires inherited output')
+    assert(not options.quiet or options.inherit,'quiet requires inherited output')
     for i,value in ipairs(args) do args[i]=tostring(value);assert(not args[i]:find('%z'),'NUL in argument') end
     local ir,iw,or_,ow,er,ew
     if not options.inherit then ir,iw=pipe();or_,ow=pipe();er,ew=pipe() end

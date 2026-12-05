@@ -1,12 +1,18 @@
 local S,P,Paths,H=require('rice.system'),require('rice.posix'),require('rice.paths'),require('rice.hypr')
 local M={}
 function M.screenshot(mode)
-    assert(mode=='full' or mode=='selection','Unknown screenshot mode');local args={'grim'}
+    assert(mode=='full' or mode=='selection','Unknown screenshot mode');local args={'grim','-l','1'}
     if mode=='selection' then local geometry,code=P.run({'slurp'});geometry=S.trim(geometry);if code~=0 or geometry=='' then return end;args[#args+1]='-g';args[#args+1]=geometry end
     local dir=os.getenv('HYPR_SCREENSHOT_DIR') or Paths.home..'/Pictures/Screenshots';S.mkdir(dir)
-    local file=dir..'/screenshot-'..os.date('%Y%m%d-%H%M%S')..'.png';args[#args+1]=file
-    S.checked(args);local bytes=assert(S.read(file),'Nothing was captured');assert(#bytes>0,'Nothing was captured')
-    if S.which('wl-copy') then P.run({'wl-copy'},{input=bytes,timeout=5}) end
+    local file=dir..'/screenshot-'..os.date('%Y%m%d-%H%M%S')..string.format('-%06d-%d.png',math.floor((P.now()%1)*1e6),P.pid());args[#args+1]=file
+    S.checked(args);local stat=P.stat(file);assert(stat and stat.size>0,'Nothing was captured')
+    if S.which('wl-copy') then
+        -- wl-copy forks a clipboard owner. Capturing its output pipes waits
+        -- for that persistent child, causing a five-second timeout per shot.
+        -- Pass the PNG directly, discard output, and wait only for its parent.
+        local _,code=P.run({'wl-copy','--type','image/png'},{inherit=true,quiet=true,stdin_file=file})
+        if code~=0 then S.notify('Screenshot saved; clipboard failed',file,{'-i',file});return end
+    end
     S.notify('Screenshot saved',S.basename(file),{'-i',file})
 end
 function M.power(action)

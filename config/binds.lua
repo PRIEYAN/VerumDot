@@ -33,6 +33,7 @@ hl.bind("SUPER + T",      exec(settings.terminal))
 hl.bind("SUPER + Return", exec(settings.terminal))
 hl.bind("SUPER + C",      exec(settings.editor))
 hl.bind("SUPER + W",      exec(settings.browser))
+hl.bind("XF86Calculator", exec("gnome-calculator"))
 -- Nautilus is single-instance: a bare `nautilus` only raises the window that
 -- is already open, so every press has to ask for a new one.
 hl.bind("SUPER + E",      exec(settings.files == "nautilus" and "nautilus --new-window" or settings.files))

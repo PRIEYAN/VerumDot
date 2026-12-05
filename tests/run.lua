@@ -26,6 +26,17 @@ end)
 test('file locks release explicitly and enforce exclusion',function()
     local a=assert(P.lock(temporary..'/lock'));assert(not P.lock(temporary..'/lock'));P.unlock(a);local b=assert(P.lock(temporary..'/lock',true));P.unlock(b)
 end)
+test('file-fed clipboard-style children do not hold caller output pipes',function()
+    local input,output=temporary..'/clipboard-input',temporary..'/clipboard-output'
+    local bytes='PNG-like\0binary\n';assert(S.write(input,bytes))
+    local consumer=string.format([[package.path=%q..'/lib/lua/?.lua;'..package.path
+local P=require('rice.posix');local f=assert(io.open(%q,'wb'));f:write(io.read('*a'));f:close()
+if P.C.fork()==0 then P.sleep(1);P.C._exit(0) end]],root,output)
+    local launcher=string.format([[package.path=%q..'/lib/lua/?.lua;'..package.path
+local P=require('rice.posix');local _,code=P.run({'luajit','-e',%q},{inherit=true,quiet=true,stdin_file=%q});os.exit(code)]],root,consumer,input)
+    local _,code=P.run({'luajit','-e',launcher},{timeout=.5});equal(code,0);equal(S.read(output),bytes)
+    equal(select(2,P.run({'cat'},{inherit=true,quiet=true,stdin_file=temporary..'/missing'})),126)
+end)
 test('reclaim warm floors, cooldown budgets and swap reserve',function()
     local m=Memory.mib
     for _,r in ipairs({{160,0,1024,16},{100,0,1024,4},{96,0,1024,0},{160,60,1024,4},{160,64,1024,0},{160,0,500,0}}) do equal(Memory.amount(r[1]*m,r[2]*m,r[3]*m,96*m,64*m),r[4]*m) end

@@ -115,6 +115,7 @@ C['anydesk-launch']=function(a)
 end
 C['wxgtk-glass-launch']=function(a) assert(a[1],'A program is required');P.exec(a,{env={GTK_THEME='Adwaita:dark',GTK_APPLICATION_PREFER_DARK_THEME='1',HYPR_WXGTK_GLASS=false}}) end
 C['spotify-center']=function() require('rice.media').menu() end
+C['lockscreen-spotify']=function(a) require('rice.lockscreen_media').action(a[1] or 'image') end
 function M.run(name,args)
     local handler=assert(C[name],'Unknown rice command: '..name)
     local ok,result=xpcall(function() return handler(args) end,function(e) return tostring(e) end)

@@ -1,7 +1,7 @@
 -- Installer plans are data. Dry runs never create files, fetch, or invoke sudo.
 local S,P,Paths,J=require('rice.system'),require('rice.posix'),require('rice.paths'),require('rice.json')
 local M={}
-local groups={core='hyprland awww hypridle hyprlock hyprcursor xdg-desktop-portal-hyprland xdg-desktop-portal-gtk waybar rofi quickshell mako jq inotify-tools curl rsync git lua luajit libnotify xdg-utils qt6-declarative qt6-svg qt6-wayland qt6-multimedia qt6-multimedia-ffmpeg qt6-imageformats hyprpolkitagent networkmanager bluez bluez-utils pipewire pipewire-pulse wireplumber upower brightnessctl wtype wl-clipboard unzip ffmpeg gcc pkgconf at-spi2-core qrencode',
+local groups={core='hyprland awww hypridle hyprlock librsvg hyprcursor xdg-desktop-portal-hyprland xdg-desktop-portal-gtk waybar rofi quickshell mako jq inotify-tools curl rsync git lua luajit libnotify xdg-utils qt6-declarative qt6-svg qt6-wayland qt6-multimedia qt6-multimedia-ffmpeg qt6-imageformats hyprpolkitagent networkmanager bluez bluez-utils pipewire pipewire-pulse wireplumber upower brightnessctl wtype wl-clipboard unzip ffmpeg gcc pkgconf at-spi2-core qrencode',
  audio='pipewire pipewire-pulse pipewire-alsa wireplumber pamixer playerctl',shot='grim slurp swappy wl-clipboard',net='networkmanager network-manager-applet bluez bluez-utils blueman',power='brightnessctl power-profiles-daemon upower hyprsunset cpupower lm_sensors',theme='kvantum kvantum-qt5 qt5ct qt6ct',fonts='ttf-jetbrains-mono-nerd ttf-iosevka-nerd ttf-nerd-fonts-symbols noto-fonts noto-fonts-emoji inter-font',apps='',aur='',legacy=''}
 groups.core=groups.core..' dnsmasq'
 local aur_groups={aur='spotify kora-icon-theme',legacy='eww'}
