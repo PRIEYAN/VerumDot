@@ -1,5 +1,5 @@
 /*
- * Wallpaper picker theme: pure-black background, grid of large image
+ * Wallpaper picker theme: pure-black background, list of large image
  * previews, no filenames. Icons come from the rofi rows built by
  * wallpaper-center.lua ("name\0icon\x1f/path").
  */
@@ -17,10 +17,10 @@ configuration {
 }
 
 window {
-  width: 900px;
+  width: 400px;
   border: 1px;
   border-color: @border;
-  border-radius: 12px;
+  border-radius: 0px;
   background-color: @bg;
 }
 
@@ -31,13 +31,12 @@ mainbox {
 }
 
 inputbar {
-  padding: 10px 12px;
+  padding: 0;
   margin: 0 0 14px 0;
-  border: 1px;
-  border-color: @border;
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.12);
-  children: [ prompt, entry ];
+  border: 0px;
+  border-radius: 0px;
+  background-color: transparent;
+  children: [ prompt ];
 }
 
 prompt {
@@ -47,17 +46,12 @@ prompt {
 }
 
 entry {
-  font: "Inter 12";
-  margin: 0 0 0 8px;
-  text-color: @fg;
-  background-color: transparent;
-  placeholder: "Search wallpapers";
-  placeholder-color: rgba(255, 255, 255, 0.35);
+  enabled: false;
 }
 
-/* Grid: 4 previews per row, several rows visible. */
+/* One image per row, navigable with arrows or the scroll wheel. */
 listview {
-  columns: 4;
+  columns: 1;
   lines: 3;
   spacing: 12px;
   cycle: true;
@@ -67,9 +61,10 @@ listview {
 
 /* Each cell is just the image preview. Text row is hidden below. */
 element {
-  orientation: vertical;
-  padding: 6px;
-  border-radius: 8px;
+  orientation: horizontal;
+  children: [ element-icon ];
+  padding: 4px;
+  border-radius: 0px;
   background-color: transparent;
 }
 
@@ -78,8 +73,13 @@ element selected {
 }
 
 element-icon {
-  size: 180px;
-  border-radius: 6px;
+  size: 352px;
+  /* Rofi reserves a square for row icons. Trim the empty vertical padding
+   * to give landscape previews a 352 x 198 (16:9) visible area. */
+  padding: -77px 0px;
+  expand: true;
+  horizontal-align: 0.5;
+  border-radius: 2px;
   background-color: transparent;
 }
 

@@ -26,6 +26,7 @@ ShellRoot {
 
     IpcHandler {
         target: "desktop"
+        function isReady(): bool { return true }
         function memoryIdle(): bool {
             return !desktop.anyVisible && !controlcenter.memoryBusy
                 && Date.now() - desktop.idleSince >= 300000;

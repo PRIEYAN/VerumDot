@@ -13,7 +13,7 @@ local commands={
  {'app-launcher.lua','Apps','App launcher'},{'qs-toggle.lua keybinds','Apps','This cheat sheet'},{'lockscreen-wallpaper-selector.lua','Apps','Lock-screen wallpaper picker'},{'wallpaper-selector.lua','Apps','Wallpaper picker'},
  {'hyprlock','System','Lock screen'},{'power-menu.lua','System','Power menu'},{'performance-mode.lua','System','Cycle CPU power mode'},
  {'hidden-workspace-open.lua','Workspaces','Open hidden workspace'},{'hidden-workspace-close.lua','Workspaces','Close hidden workspace'},
- {'hyprctl reload','System','Reload Hyprland config'},{'lid-close.lua','System','Lock and blank on lid close'},{'display-restore.lua','System','Wake the panel on lid open'},
+ {'session-start.lua reload','System','Reload desktop and startup services'},{'hyprctl reload','System','Reload Hyprland config'},{'lid-close.lua','System','Lock and blank on lid close'},{'display-restore.lua','System','Wake the panel on lid open'},
  {'screenshot.lua full','Screenshots','Whole screen'},{'screenshot.lua selection','Screenshots','Select a region'},
  {'makoctl dismiss --all','Notifications','Dismiss all'},{'makoctl dismiss','Notifications','Dismiss newest'},
  {'brightness-control.lua up','Media & Brightness','Brightness up'},{'brightness-control.lua down','Media & Brightness','Brightness down'},

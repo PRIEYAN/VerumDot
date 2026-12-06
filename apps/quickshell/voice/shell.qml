@@ -62,6 +62,7 @@ ShellRoot {
     }
     IpcHandler {
         target: "voice"
+        function isReady(): bool { return true }
         function open(): void { root.open() }
         function close(): void { root.shown = false }
         function toggle(): void { if (root.shown) root.shown = false; else root.open() }

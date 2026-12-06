@@ -32,17 +32,19 @@ function M.power_menu()
     local row=R.choose(rows,'power','Power');if row then M.power(row.key) end
 end
 function M.splash_ready()
-    local ok,layers=pcall(H.query,'layers');if not ok or not next(layers) then return false end
-    for _,monitor in pairs(layers) do local seen={}
-        for _,level in pairs(monitor.levels or {}) do for _,layer in ipairs(level) do if (layer.w or 0)>0 and (layer.h or 0)>0 and (layer.alpha or 1)>0 then seen[layer.namespace]=true end end end
-        if not seen['awww-daemon'] or not seen.waybar then return false end
-    end;return true
+    local Startup=require('rice.startup');local token=os.getenv('HYPR_STARTUP_TOKEN')
+    if token then return Startup.ready(token) end
+    -- Standalone previews inspect the live desktop, not an old startup result.
+    for _,component in ipairs(Startup.components()) do
+        if component.enabled~=false and S.which(component.binary) and not Startup.probe(component) then return false end
+    end
+    return true
 end
 function M.splash()
     if not S.which('qs') or not S.exists(Paths.root..'/assets/splash.mp4') then return end
     local name=(os.getenv('HYPRLAND_INSTANCE_SIGNATURE') or os.getenv('WAYLAND_DISPLAY') or 'default'):gsub('[^%w_-]','_');local lock=S.lock('splash-'..name);if not lock then return end
     S.mkdir(Paths.cache)
-    local out,code,err=P.run({'qs','-p',Paths.quickshell..'/splash','-n'},{timeout=4,env={QT_NO_XDG_DESKTOP_PORTAL='1',QT_FFMPEG_DECODING_HW_DEVICE_TYPES=','}})
+    local out,code,err=P.run({'qs','-p',Paths.quickshell..'/splash','-n'},{timeout=15,env={QT_NO_XDG_DESKTOP_PORTAL='1',QT_FFMPEG_DECODING_HW_DEVICE_TYPES=','}})
     S.write(Paths.cache..'/splash.log',out..err..(code~=0 and '\nsplash: exited with status '..code..'; login continues\n' or ''))
 end
 function M.waybar()

@@ -1,5 +1,12 @@
 -- Window rules for application placement and opacity.
 
+-- The splash fades its video and backdrop together in QML. A second layer
+-- animation can expose a stale frame on map/unmap and race that transition.
+hl.layer_rule({
+    match = { namespace = "^(hypr-splash)$" },
+    no_anim = true,
+})
+
 -- Bar and dropdowns use the same blur kernel as the GTK windows. Quickshell
 -- panels have fullscreen transparent click catchers: ignore those pixels so
 -- only visible black cards get frosted. Xray uses the same wallpaper

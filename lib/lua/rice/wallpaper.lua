@@ -26,7 +26,7 @@ function M.init()
 end
 function M.pick(lock)
     local rows={};for _,file in ipairs(M.list()) do rows[#rows+1]={key=file,label=S.basename(file)..'\0icon\x1f'..file} end
-    local row=require('rice.rofi').choose(rows,'wallpaper',lock and 'Lock Screen Wallpaper' or 'Wallpaper',{'-show-icons'})
+    local row=require('rice.rofi').choose(rows,'wallpaper',lock and 'Lock Wallpaper' or 'Wallpaper',{'-show-icons','-no-custom'})
     if row then M.set(row.key,lock) end
 end
 return M

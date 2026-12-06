@@ -152,6 +152,7 @@ test('every runtime entrypoint resolves a registered Lua handler',function()
     for name in pairs(C) do local file=root..'/scripts/'..name..'.lua';if not S.exists(file) then file=root..'/apps/waybar/scripts/'..name..'.lua' end;assert(loadfile(file),file) end
 end)
 assert(loadfile(root.."/tests/integration.lua"))()(test,equal,temporary)
+assert(loadfile(root.."/tests/startup.lua"))()(test,equal,temporary)
 assert(loadfile(root.."/tests/voice.lua"))()(test,equal,temporary)
 assert(loadfile(root.."/tests/deployment.lua"))()(test,equal,temporary)
 S.run({'rm','-rf','--',temporary});print(string.format('%d tests passed; %d failed',passed,failed));os.exit(failed==0 and 0 or 1)

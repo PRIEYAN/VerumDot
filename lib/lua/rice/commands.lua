@@ -67,6 +67,11 @@ C['idle']=function() P.exec({'hypridle','--lock',os.getenv('HYPR_IDLE_LOCK') or 
 C['screenshot']=function(a) if a[2]=='--delay' then P.sleep(.25) end;require('rice.session').screenshot(a[1] or 'full') end
 C['splash']=function() require('rice.session').splash() end
 C['splash-ready']=function() return require('rice.session').splash_ready() and 0 or 1 end
+C['session-start']=function(a)
+    local startup=require('rice.startup')
+    if a[1]=='component' then return startup.component(a[2],a[3]) end
+    return startup.run(a[1] or 'start')
+end
 C['waybar-start']=function() require('rice.session').waybar() end
 C['power-menu']=function(a) local action=a[1] or 'status';if action=='status' then S.emit{text=J.utf8(0xf011),tooltip='Control Centre'} elseif action=='menu' then require('rice.session').power_menu() else require('rice.session').power(action) end end
 C['mogger-shutdown']=function() require('rice.session').power('shutdown') end

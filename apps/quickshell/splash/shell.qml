@@ -11,27 +11,47 @@ import Quickshell.Wayland
 ShellRoot {
     id: root
 
-    // The fade is part of this budget, not added after it. Startup/decoder
-    // stalls are separately bounded by the launcher's external watchdog.
-    readonly property int holdMs: 850
-    readonly property int fadeMs: 180
-    readonly property int minShowMs: 320
-    readonly property int pollMs: 80
+    // Start the display budget with decoded video, not decoder initialization.
+    readonly property int holdMs: 12000
+    readonly property int enterMs: 180
+    readonly property int fadeMs: 280
+    readonly property int minShowMs: 600
+    readonly property int pollMs: 150
     readonly property url video: "file://" + Quickshell.shellPath("../../../assets/splash.mp4")
         .split("/").map(encodeURIComponent).join("/")
 
     property bool showing: false
     property bool finished: false
     property bool dismissing: false
-    property int decodedFrames: 0
+    property bool presented: false
+    property int readyScreens: 0
+    property real overlayOpacity: 0
     property double startedAt: 0
     property int exitCode: 0
 
+    IpcHandler {
+        target: "splash"
+        function isCovered(): bool { return root.presented && root.overlayOpacity >= 0.99 && !root.dismissing }
+    }
+
+    function present() {
+        if (finished || presented || readyScreens < Quickshell.screens.length) return;
+        presented = true;
+        startupDeadline.stop();
+        startedAt = Date.now();
+        console.info("splash: first frames ready");
+        entrance.start();
+        poll.start();
+        fadeDeadline.start();
+        hardDeadline.start();
+    }
+
     function dismiss(reason) {
-        if (dismissing || !showing) return;
+        if (finished || dismissing || !presented) return;
         console.info("splash: dismiss", reason);
         dismissing = true;
         poll.stop();
+        entrance.stop();
         reveal.start();
     }
 
@@ -43,21 +63,21 @@ ShellRoot {
         showing = false;
         exitCode = code;
         poll.stop();
+        startupDeadline.stop();
         fadeDeadline.stop();
         hardDeadline.stop();
+        entrance.stop();
         reveal.stop();
+        unmapDelay.stop();
         console.info("splash: hidden");
         exitDelay.start();
     }
 
     Component.onCompleted: {
         if (finished) return;
-        startedAt = Date.now();
-        poll.start();
-        fadeDeadline.start();
-        hardDeadline.start();
-        // Do not cover the desktop while QML/QtMultimedia are initializing.
+        // Map transparent surfaces so video can render without a black flash.
         showing = true;
+        startupDeadline.start();
     }
 
     // One overlay per connected output, all governed by the same deadline.
@@ -67,6 +87,14 @@ ShellRoot {
         PanelWindow {
             id: panel
             required property var modelData
+            property bool hasFrame: false
+
+            function frameReady() {
+                if (hasFrame || output.sourceRect.width <= 0 || root.finished) return;
+                hasFrame = true;
+                root.readyScreens += 1;
+                root.present();
+            }
             screen: modelData
             visible: root.showing
             color: "transparent"
@@ -81,11 +109,10 @@ ShellRoot {
             Rectangle {
                 anchors.fill: parent
                 color: "#000000"
-                opacity: root.dismissing ? 0 : 1
-                Behavior on opacity {
-                    NumberAnimation { duration: root.fadeMs; easing.type: Easing.InOutQuad }
-                }
-                MouseArea { anchors.fill: parent }
+                opacity: root.overlayOpacity
+                // Composite video and backdrop once, then fade them together.
+                layer.enabled: true
+                MouseArea { anchors.fill: parent; enabled: root.presented }
                 VideoOutput {
                     id: output
                     anchors.centerIn: parent
@@ -93,10 +120,11 @@ ShellRoot {
                     width: height
                     fillMode: VideoOutput.PreserveAspectFit
 
-                    // Wait for a real frame before dismissing an already-ready desktop.
+                    // sourceRect is updated alongside the sink; defer until both
+                    // signals have settled before revealing any output.
                     Connections {
                         target: output.videoSink
-                        function onVideoFrameChanged(frame) { root.decodedFrames += 1 }
+                        function onVideoFrameChanged() { Qt.callLater(panel.frameReady); }
                     }
                 }
             }
@@ -105,11 +133,14 @@ ShellRoot {
                 id: player
                 source: root.video
                 videoOutput: output
+                loops: MediaPlayer.Infinite
                 // No AudioOutput: the login animation is always silent.
                 Component.onCompleted: play()
                 onErrorOccurred: function(error, message) {
                     console.warn("splash: cannot play video:", message);
-                    root.finish(1);
+                    root.exitCode = 1;
+                    if (root.presented) root.dismiss("video error");
+                    else root.finish(1);
                 }
             }
         }
@@ -120,9 +151,22 @@ ShellRoot {
         id: ready
         command: [Quickshell.shellPath("../../../scripts/splash-ready.lua")]
         onExited: function(code) {
-            if (code === 0 && root.decodedFrames > 0 && Date.now() - root.startedAt >= root.minShowMs)
+            if (code === 0 && Date.now() - root.startedAt >= root.minShowMs)
                 root.dismiss("desktop ready");
         }
+    }
+    Timer {
+        id: startupDeadline
+        interval: 1200
+        onTriggered: root.finish(1)
+    }
+    NumberAnimation {
+        id: entrance
+        target: root
+        property: "overlayOpacity"
+        to: 1
+        duration: root.enterMs
+        easing.type: Easing.InOutQuad
     }
     Timer {
         id: poll
@@ -137,13 +181,24 @@ ShellRoot {
     }
     Timer {
         id: hardDeadline
-        interval: root.holdMs
-        onTriggered: root.finish(0)
+        // Emergency only: normal cleanup follows the completed fade. A timer
+        // at exactly holdMs can race the animation's final rendered frame.
+        interval: root.holdMs + 250
+        onTriggered: root.finish(root.exitCode)
+    }
+    NumberAnimation {
+        id: reveal
+        target: root
+        property: "overlayOpacity"
+        to: 0
+        duration: root.fadeMs
+        easing.type: Easing.InOutQuad
+        onFinished: unmapDelay.start()
     }
     Timer {
-        id: reveal
-        interval: root.fadeMs
-        onTriggered: root.finish(0)
+        id: unmapDelay
+        interval: 34
+        onTriggered: root.finish(root.exitCode)
     }
     Timer {
         id: exitDelay

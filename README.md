@@ -286,30 +286,36 @@ a panel from inside a Hyprland session:
 qs -p ~/.config/hypr/apps/quickshell/controlcenter --no-color
 ```
 
-### Login splash
+### Login splash and full desktop reload
 
-This branch starts a silent video overlay on every connected monitor through
-`scripts/splash.lua`. It stays hidden while Qt initializes, then fades both the
-video and black background when Hyprland reports mapped wallpaper and Waybar
-layers, or when the 850ms display budget expires. A separate 4-second watchdog
-(with 500ms kill escalation) bounds startup and decoder cleanup. Missing or
-invalid media never prevents login; concurrent launches are ignored.
+Login runs `scripts/session-start.lua start`. **Super+Ctrl+Shift+R** runs the same
+coordinator in `reload` mode: it shows the splash, reloads Hyprland's configuration,
+and restarts the wallpaper, Waybar, shared panels, voice UI, battery watchers,
+hypridle, Mako, and network/Bluetooth applets. Installed Eww and enabled session
+Polkit support are included. Open applications and workspaces stay running.
+Plain `hyprctl reload` remains a configuration-only reload.
 
-Preview it inside a Hyprland session:
+Startup workers run in parallel. The splash waits for all installed, enabled
+components to report ready: mapped wallpaper/Waybar on every active output,
+responding panel IPC and notification/applet D-Bus endpoints, and stable watcher
+processes. Each startup has a unique token, so an earlier successful run cannot
+release a later splash. Repeated reload requests are ignored while one is active.
+
+The silent video fades in only after decoding frames, loops while startup runs,
+and fades out over 280ms after readiness. Failed or stalled components never trap
+the desktop: the overlay fades away after 12 seconds, with a separate 15-second
+process watchdog. Missing or invalid media does not block service startup.
 
 ```bash
+# Preview only the splash against the live desktop:
 ~/.config/hypr/scripts/splash.lua
+# Reload configuration and all startup components:
+~/.config/hypr/scripts/session-start.lua reload
 ```
 
-Use the launcher for previews so the watchdog stays active. Diagnostics are in
-`~/.cache/hypr/splash.log`. Replace `assets/splash.mp4` to change the animation;
-it is deliberately truncated to the short display budget. To disable the splash,
-comment its `splash.lua` line in `config/autostart.lua`.
-
-The Waybar supervisor now waits for the actual compositor socket, starts the
-bundled config explicitly, retries up to five immediate failures, and records
-errors in `~/.cache/hypr/waybar-start.log`. Stopping the supervisor stops its own
-bar child. See [splash testing and implementation notes](apps/quickshell/splash/README.md).
+Diagnostics are in `~/.cache/hypr/startup.log`, `~/.cache/hypr/splash.log`, and
+`~/.cache/hypr/waybar-start.log`. Replace `assets/splash.mp4` to change the video.
+See [startup and splash implementation notes](apps/quickshell/splash/README.md).
 
 ### Safe preview and config repair
 
@@ -380,7 +386,7 @@ Live config always lands at `~/.config/hypr`.
 | `SUPER` + `CTRL` + `←` / `→` | Previous / next workspace |
 | `SUPER` + scroll | Cycle workspaces |
 | `SUPER` + `CTRL` + `SHIFT` + `↑` / `↓` | Open / close hidden workspace |
-| `SUPER` + `CTRL` + `SHIFT` + `R` | Reload Hyprland |
+| `SUPER` + `CTRL` + `SHIFT` + `R` | Reload config and all desktop startup services, with splash |
 
 ### System
 
