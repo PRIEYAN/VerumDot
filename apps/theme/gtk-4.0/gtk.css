@@ -112,6 +112,11 @@ floating-sheet > sheet {
   border-radius: 2px;
 }
 
+/* Hover tooltips use square corners across GTK applications. */
+tooltip, tooltip.background, window.tooltip {
+  border-radius: 0px;
+}
+
 /* A boxed list rounds only its outer rows; keep those corners at 2px too. */
 list.boxed-list > row:first-child,
 .boxed-list > row:first-child {

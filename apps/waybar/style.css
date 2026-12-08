@@ -36,7 +36,7 @@ tooltip, tooltip.background, window.tooltip,
 menu, menu.background, popover, popover.background {
   background: @bar_glass;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 12px;
+  border-radius: 0px;
 }
 
 tooltip label {

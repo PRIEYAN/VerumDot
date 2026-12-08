@@ -156,6 +156,12 @@ tooltip, tooltip.background, window.tooltip {
   border-radius: 2px;
   text-shadow: none;
 }
+/* Hover tooltips use square corners across GTK applications. */
+tooltip, tooltip.background, window.tooltip,
+tooltip decoration, window.tooltip decoration {
+  border-radius: 0px;
+}
+
 menuitem, modelbutton, notebook tab {
   background-color: transparent;
   background-image: none;
