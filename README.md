@@ -499,7 +499,7 @@ what you did with it.
 
 Rice-owned runtime scripts and installers use LuaJIT; tests are Lua too.
 The active hotspot indicator uses a pure white icon, transparent background,
-and only a `0.5px solid #ffffff` bottom border. It covers either the Wi-Fi or
+and a small white dot beneath the icon. It covers either the Wi-Fi or
 Ethernet glyph while sharing is active.
 
 New launcher applications enter separate systemd scopes, so their processes do

@@ -217,13 +217,20 @@ tooltip label {
   color: rgba(255, 255, 255, 0.40);
 }
 
-/* Active sharing: white glyph and fine white underline over the bar glass. */
+#custom-wifi.ethernet label {
+  font-size: 16px;
+}
+
+/* Active sharing: white glyph with a small white dot beneath it. */
 #custom-wifi.hotspot,
 #custom-wifi.hotspot:hover {
   background-color: transparent;
   color: #ffffff;
   border: none;
-  border-bottom: 0.5px solid #ffffff;
+  background-image: url("/home/prieyan/.config/hypr/apps/waybar/hotspot-dot.svg");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 4px 8px;
 }
 
 #custom-wifi.hotspot label {
