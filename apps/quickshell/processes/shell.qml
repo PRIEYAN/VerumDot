@@ -75,6 +75,7 @@ ShellRoot {
     }
     IpcHandler {
         target: "processes"
+        function isOpen(): bool { return root.shown }
         function toggle(): void { if (root.shown) root.shown = false; else root.open() }
         function open(): void { root.open() }
         function close(): void { root.shown = false }

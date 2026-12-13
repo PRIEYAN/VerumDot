@@ -298,13 +298,19 @@ Plain `hyprctl reload` remains a configuration-only reload.
 Startup workers run in parallel. The splash waits for all installed, enabled
 components to report ready: mapped wallpaper/Waybar on every active output,
 responding panel IPC and notification/applet D-Bus endpoints, and stable watcher
-processes. Each startup has a unique token, so an earlier successful run cannot
-release a later splash. Repeated reload requests are ignored while one is active.
+processes. Every Quickshell panel endpoint is checked, and all services are
+checked again before the splash closes. Reload also removes old standalone
+panel instances and surviving Waybar module processes. Each startup has a unique
+token, so an earlier successful run cannot release a later splash. Repeated
+reload requests are ignored while one is active.
 
 The silent video fades in only after decoding frames, loops while startup runs,
 and fades out over 280ms after readiness. Failed or stalled components never trap
 the desktop: the overlay fades away after 12 seconds, with a separate 15-second
-process watchdog. Missing or invalid media does not block service startup.
+process watchdog. **Escape dismisses the splash immediately** while the reload
+continues. A Hyprland binding also stops a frozen splash if Qt cannot respond;
+Escape keeps its normal behavior when there is no splash. Missing or invalid
+media does not block service startup.
 
 ```bash
 # Preview only the splash against the live desktop:

@@ -47,6 +47,16 @@ function M.splash()
     local out,code,err=P.run({'qs','-p',Paths.quickshell..'/splash','-n'},{timeout=15,env={QT_NO_XDG_DESKTOP_PORTAL='1',QT_FFMPEG_DECODING_HW_DEVICE_TYPES=','}})
     S.write(Paths.cache..'/splash.log',out..err..(code~=0 and '\nsplash: exited with status '..code..'; login continues\n' or ''))
 end
+function M.splash_dismiss()
+    local Startup=require('rice.startup')
+    -- Escape remains an ordinary application key when no splash is active.
+    local lock=S.lock('splash-'..Startup.session())
+    if lock then P.unlock(lock);return end
+    Startup.command({'qs','-p',Paths.quickshell..'/splash','ipc','call','splash','dismiss'},.2)
+    -- This fallback is outside Qt: it still works if decoding or the event
+    -- loop is frozen. Only the current session's splash is stopped.
+    Startup.stop({shell='splash'})
+end
 function M.waybar()
     if not S.which('waybar') then return end;local lock=S.lock('waybar-supervisor');if not lock then return end
     local ready

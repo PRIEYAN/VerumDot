@@ -26,6 +26,7 @@ ShellRoot {
     function goToday() { today = new Date(); month = new Date(today.getFullYear(), today.getMonth(), 1) }
     IpcHandler {
         target: "calendar"
+        function isOpen(): bool { return root.shown }
         function open(): void { root.open() }
         function toggle(): void { if (root.shown) root.shown = false; else root.open() }
         function close(): void { root.shown = false }

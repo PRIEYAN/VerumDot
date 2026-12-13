@@ -1,6 +1,12 @@
 local S,P,J,Paths,H=require('rice.system'),require('rice.posix'),require('rice.json'),require('rice.paths'),require('rice.hypr')
 local Startup=require('rice.startup')
 return function(test,equal,temporary)
+    local function patch(target,values,fn)
+        local old={};for key,value in pairs(values) do old[key]=target[key];target[key]=value end
+        local ok,err=xpcall(fn,debug.traceback)
+        for key in pairs(values) do target[key]=old[key] end
+        assert(ok,err)
+    end
     test('splash readiness requires this startup generation and successful completion',function()
         local old=Paths.run;Paths.run=temporary..'/startup-state';S.mkdir(Paths.run)
         local ok,err=pcall(function()
@@ -34,6 +40,64 @@ return function(test,equal,temporary)
         assert(Startup.matches({shell='voice'},{'/usr/bin/qs','-p',Paths.quickshell..'/voice','-n'}))
         assert(not Startup.matches({shell='voice'},{'qs','-p',Paths.quickshell..'/desktop','-n'}))
         assert(not Startup.matches({binary='waybar'},{'waybar-unrelated'}))
+        assert(Startup.matches(Startup.waybar_helpers(),{'luajit',Paths.waybar..'/scripts/hypr-tabs.lua','14'}))
+        assert(not Startup.matches(Startup.waybar_helpers(),{'luajit',Paths.scripts..'/launch-desktop.lua','app'}))
+        assert(not Startup.matches(Startup.waybar_helpers(),{'luajit','/other/waybar/scripts/hypr-tabs.lua'}))
+    end)
+    test('Quickshell readiness checks every panel without opening it',function()
+        local missing;local seen={}
+        patch(Startup,{command=function(args)
+            local target,method=args[6],args[7];seen[target]=method
+            if target==missing then return false,'' end
+            return true,target=='desktop' and 'true' or 'false'
+        end},function()
+            local desktop={id='desktop',shell='desktop',ipc='desktop'}
+            assert(Startup.probe(desktop))
+            for _,target in ipairs(Startup.panels) do
+                equal(seen[target],'isOpen');missing=target;assert(not Startup.probe(desktop))
+            end
+        end)
+    end)
+    test('an active but unready Quickshell service is replaced',function()
+        local lock=assert(P.lock(temporary..'/desktop-start.lock'));local calls={}
+        patch(S,{lock=function() return lock end,which=function() return '/usr/bin/qs' end,
+            run=function(args) return args[3]=='show' and '0' or '',0 end,
+            checked=function(args) calls[#calls+1]=args;return '' end},function()
+            patch(P,{sleep=function() end,run=function(args,options)
+                equal(args[7],'isReady');assert(options.timeout<=.3);return 'false',0,''
+            end},function() require('rice.desktop').start_desktop() end)
+        end)
+        P.unlock(lock)
+        equal(calls[1],{'systemctl','--user','stop','verum-quickshell.service'})
+        equal(calls[2][1],'systemd-run')
+    end)
+    test('Escape is a no-op without a splash and kills a frozen splash only',function()
+        local session=require('rice.session');local calls={}
+        patch(Startup,{command=function(args,timeout)
+            equal(args[6],'splash');equal(args[7],'dismiss');assert(timeout<=.2)
+            calls[#calls+1]='ipc';return false,''
+        end,stop=function(component) equal(component,{shell='splash'});calls[#calls+1]='stop' end},function()
+            patch(S,{lock=function() return P.lock(temporary..'/splash-dismiss.lock') end},function() session.splash_dismiss() end)
+            equal(#calls,0)
+            patch(S,{lock=function() return nil end},function() session.splash_dismiss() end)
+            equal(calls,{'ipc','stop'})
+        end)
+    end)
+    test('final readiness catches a failed service and bounds stalled probes',function()
+        local dir=temporary..'/verify';S.mkdir(dir)
+        S.write(dir..'/session-start.lua',string.format([[package.path=%q..package.path
+assert(arg[1]=='component' and arg[3]=='verify')
+if arg[2]=='stalled' then require('rice.posix').sleep(30) end
+os.exit(arg[2]=='failed' and 1 or 0)
+]],Paths.root..'/lib/lua/?.lua;'))
+        patch(Paths,{scripts=dir},function()
+            local state={components={healthy='ready',failed='ready',stalled='ready',absent='skipped'}}
+            local components={{id='healthy'},{id='failed'},{id='stalled'},{id='absent'}}
+            local started=P.now();local changed={}
+            assert(not Startup.verify(components,state,function(id) changed[id]=true end,started+.3))
+            equal(state.components,{healthy='ready',failed='failed',stalled='timeout',absent='skipped'})
+            assert(changed.failed and changed.stalled);assert(P.now()-started<1)
+        end)
     end)
     test('startup waits for every worker and bounds a stalled worker',function()
         local function job(id,seconds,code)

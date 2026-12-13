@@ -8,6 +8,11 @@ function M.call(surface,target,method,...)
     return S.run(args)
 end
 function M.start_desktop()
+    local lock=assert(S.lock('quickshell-start-'..require('rice.startup').session(),3),'Quickshell startup is busy')
+    local function healthy()
+        local out,code=P.run({'qs','-p',M.config('desktop'),'ipc','call','desktop','isReady'},{timeout=.3})
+        return code==0 and S.trim(out)=='true'
+    end
     local pid=tonumber((S.run({'systemctl','--user','show','verum-quickshell.service','-p','MainPID','--value'})))
     local signature=os.getenv('HYPRLAND_INSTANCE_SIGNATURE')
     if pid and pid>0 and signature then
@@ -15,10 +20,18 @@ function M.start_desktop()
         local old=env:match('HYPRLAND_INSTANCE_SIGNATURE=([^%z]*)')
         if old~=signature then S.checked({'systemctl','--user','stop','verum-quickshell.service'}) end
     end
-    local _,alive=M.call('desktop','desktop','isOpen');if alive==0 then return end
+    if healthy() then return end
     local _,manager=S.run({'systemctl','--user','show-environment'})
     if manager~=0 then P.detach({'qs','-p',M.config('desktop'),'-n'});return end
-    local _,active=S.run({'systemctl','--user','is-active','--quiet','verum-quickshell.service'});if active==0 then return end
+    local _,active=S.run({'systemctl','--user','is-active','--quiet','verum-quickshell.service'})
+    if active==0 then
+        -- systemd's "active" only means the process exists. Recover a Qt engine
+        -- whose IPC never became usable instead of adopting it indefinitely.
+        for _=1,4 do
+            P.sleep(.15);if healthy() then return end
+        end
+        S.checked({'systemctl','--user','stop','verum-quickshell.service'})
+    end
     S.run({'systemctl','--user','reset-failed','verum-quickshell.service'})
     local args={'systemd-run','--user','--quiet','--collect','--unit=verum-quickshell',
         '--property=Delegate=memory','--property=MemoryAccounting=yes','--property=PartOf=graphical-session.target',

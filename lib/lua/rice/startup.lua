@@ -3,6 +3,16 @@
 -- acknowledgements can release the splash. Desktop applications are untouched.
 local S,P,J,Paths,H=require('rice.system'),require('rice.posix'),require('rice.json'),require('rice.paths'),require('rice.hypr')
 local M={timeout=10,proc='/proc'}
+M.panels={'launcher','spotify','controlcenter','keybinds','calendar','processes'}
+
+function M.waybar_helpers()
+    local scripts={Paths.scripts..'/waybar-volume.lua',Paths.scripts..'/waybar-spotify.lua',
+        Paths.scripts..'/waybar-wifi.lua',Paths.scripts..'/waybar-bluetooth.lua',Paths.scripts..'/power-menu.lua'}
+    for _,name in ipairs({'clock-status','hypr-tabs','app-info','brightness-status','mic-status','battery-status','stay-awake'}) do
+        scripts[#scripts+1]=Paths.waybar..'/scripts/'..name..'.lua'
+    end
+    return {scripts=scripts}
+end
 
 function M.session()
     return (os.getenv('HYPRLAND_INSTANCE_SIGNATURE') or os.getenv('WAYLAND_DISPLAY') or 'default'):gsub('[^%w_-]','_')
@@ -40,6 +50,10 @@ end
 -- arbitrary command. Recheck identity immediately before sending a signal.
 function M.matches(component,args)
     local exe=S.basename(args[1] or '')
+    if component.scripts then
+        for _,script in ipairs(component.scripts) do if exe=='luajit' and args[2]==script then return true end end
+        return false
+    end
     if component.script then return exe=='luajit' and args[2]==Paths.scripts..'/'..component.script..'.lua' end
     if component.shell then
         return (exe=='qs' or exe=='quickshell') and args[2]=='-p' and args[3]==Paths.quickshell..'/'..component.shell
@@ -116,7 +130,16 @@ end
 function M.probe(component)
     if component.ipc then
         local ok,out=M.command({'qs','-p',Paths.quickshell..'/'..component.shell,'ipc','call',component.ipc,'isReady'})
-        return ok and out=='true'
+        if not ok or out~='true' then return false end
+        if component.id=='desktop' then
+            -- The root IPC can respond while a panel's handler is unavailable.
+            -- Check each actual click target without opening any UI.
+            for _,target in ipairs(M.panels) do
+                local alive,value=M.command({'qs','-p',Paths.quickshell..'/desktop','ipc','call',target,'isOpen'})
+                if not alive or (value~='true' and value~='false') then return false end
+            end
+        end
+        return true
     elseif component.layer then
         if not M.layers_ready(component.layer) then return false end
         if component.id=='wallpaper' then return M.command({'awww','query'}) end
@@ -138,15 +161,24 @@ function M.component(id,mode)
     local component
     for _,candidate in ipairs(M.components()) do if candidate.id==id then component=candidate;break end end
     assert(component,'Unknown startup component: '..tostring(id))
+    if mode=='verify' then return M.probe(component) and 0 or 1 end
     if mode=='reload' then
         if id=='desktop' then
             -- Stop the unit before killing a fallback process so Restart=on-failure
             -- cannot resurrect the old Qt engine while its replacement starts.
             M.command({'systemctl','--user','stop','verum-quickshell.service'},2)
+            -- Older startup configs ran each panel separately. Retire those
+            -- engines too, otherwise their layers/IPC can outlive this reload.
+            for _,shell in ipairs(M.panels) do M.stop({shell=shell}) end
         elseif id=='eww' then M.command({'eww','-c',Paths.eww,'kill'},1)
         elseif id=='polkit' then M.command({'systemctl','--user','stop','hyprpolkitagent.service'},1) end
         if id~='polkit' then M.stop(component.process_binary and {binary=component.process_binary} or component) end
-        if id=='waybar' then M.stop({binary='waybar'}) end
+        if id=='waybar' then
+            M.stop({binary='waybar'})
+            -- Custom modules use their own process groups. Clean up any that
+            -- survived the old bar before its replacement starts new readers.
+            M.stop(M.waybar_helpers())
+        end
     end
     -- Idempotent login: existing healthy services are adopted; reload replaces them.
     if mode=='reload' or not M.probe(component) then
@@ -165,6 +197,21 @@ function M.component(id,mode)
         P.sleep(.12)
     until P.now()>=deadline
     return 1
+end
+
+function M.verify(components,state,update,deadline)
+    local ready=true;local jobs={}
+    for _,component in ipairs(components) do
+        if state.components[component.id]=='ready' then
+            local child=P.spawn({'luajit',Paths.scripts..'/session-start.lua','component',component.id,'verify'},{inherit=true,quiet=true})
+            jobs[#jobs+1]={id=component.id,pid=child.pid,status='starting'}
+        elseif state.components[component.id]~='skipped' then ready=false end
+    end
+    local verified=M.wait_jobs(jobs,deadline,function(job)
+        state.components[job.id]=job.status
+        if job.status~='ready' then update(job.id) end
+    end)
+    return ready and verified
 end
 
 -- Every worker must finish successfully. Timeout/failure is explicitly recorded
@@ -214,14 +261,18 @@ function M.run(mode)
     until P.now()>=coverDeadline
     if mode=='reload' then
         local ok,reply=pcall(H.request,'reload')
-        save(ok and ('config reload: '..S.trim(reply)) or ('config reload failed: '..tostring(reply)))
+        state.config_ready=ok and S.trim(reply)=='ok'
+        save(state.config_ready and ('config reload: '..S.trim(reply)) or ('config reload failed: '..tostring(reply)))
     end
+    local configOk,configErrors=pcall(H.request,'configerrors')
+    state.config_ready=state.config_ready~=false and configOk and S.trim(configErrors)==''
+    if not state.config_ready then save('Hyprland configuration errors: '..tostring(configErrors)) end
     local settings=assert(loadfile(Paths.root..'/config/settings.lua'))()
     if settings.session_env then
         M.command({'dbus-update-activation-environment','--systemd','WAYLAND_DISPLAY','XDG_CURRENT_DESKTOP','HYPRLAND_INSTANCE_SIGNATURE'},1)
     end
-    local jobs={}
-    for _,component in ipairs(M.components()) do
+    local jobs={};local components=M.components()
+    for _,component in ipairs(components) do
         if component.enabled==false or not S.which(component.binary) then
             state.components[component.id]='skipped'
         else
@@ -234,6 +285,10 @@ function M.run(mode)
     local allReady=M.wait_jobs(jobs,state.started+M.timeout,function(job)
         state.components[job.id]=job.status;save(job.id..': '..job.status)
     end)
+    -- An early worker may have exited after acknowledging readiness while a
+    -- slower one was starting. Do not release the splash on that stale result.
+    local verified=M.verify(components,state,function(id) save(id..': failed final readiness check') end,state.started+M.timeout)
+    allReady=allReady and verified and state.config_ready
     state.phase=allReady and 'ready' or 'failed'
     save(allReady and 'desktop ready' or 'startup incomplete; splash will use its timeout')
     log:close()

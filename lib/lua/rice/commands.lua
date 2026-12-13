@@ -65,7 +65,10 @@ C['lid-close']=function() require('rice.desktop').lid_close() end
 C['display-restore']=function() require('rice.desktop').restore() end
 C['idle']=function() P.exec({'hypridle','--lock',os.getenv('HYPR_IDLE_LOCK') or '5m','--off',os.getenv('HYPR_IDLE_OFF') or '10m'}) end
 C['screenshot']=function(a) if a[2]=='--delay' then P.sleep(.25) end;require('rice.session').screenshot(a[1] or 'full') end
-C['splash']=function() require('rice.session').splash() end
+C['splash']=function(a)
+    local session=require('rice.session')
+    if a[1]=='dismiss' then session.splash_dismiss() else session.splash() end
+end
 C['splash-ready']=function() return require('rice.session').splash_ready() and 0 or 1 end
 C['session-start']=function(a)
     local startup=require('rice.startup')

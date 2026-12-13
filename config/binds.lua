@@ -116,3 +116,7 @@ hl.bind("SUPER + mouse_down",   hl.dsp.focus({ workspace = "+1" }))
 hl.bind("SUPER + CTRL + right", hl.dsp.focus({ workspace = "+1" }))
 hl.bind("SUPER + CTRL + left",  hl.dsp.focus({ workspace = "-1" }))
 hl.bind("SUPER + CTRL + SHIFT + R", exec("luajit " .. scripts .. "/session-start.lua reload"))
+-- A compositor-side escape hatch also works when the splash's Qt loop hangs.
+-- Pass Escape through normally when there is no splash.
+hl.bind("Escape", exec("luajit " .. scripts .. "/splash.lua dismiss"),
+    { locked = true, non_consuming = true, submap_universal = true })

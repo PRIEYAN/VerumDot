@@ -32,6 +32,7 @@ ShellRoot {
     IpcHandler {
         target: "splash"
         function isCovered(): bool { return root.presented && root.overlayOpacity >= 0.99 && !root.dismissing }
+        function dismiss(): void { root.finish(0) }
     }
 
     function present() {
@@ -102,7 +103,16 @@ ShellRoot {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "hypr-splash"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: root.showing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+            Item {
+                anchors.fill: parent
+                focus: true
+                Keys.onEscapePressed: event => {
+                    event.accepted = true;
+                    root.finish(0);
+                }
+            }
 
             // Fade both the black background and video to reveal the desktop.
             // Fading the video alone would leave an opaque black window.
