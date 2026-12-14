@@ -29,6 +29,22 @@ luajit <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.lua)
 
 ---
 
+## Desktop screenshots
+
+| Spotify popup | Calendar |
+| :---: | :---: |
+| <img src="docs/screenshots/spotify.jpg" width="380" alt="Spotify popup with album art and playback controls"> | <img src="docs/screenshots/calendar.jpg" width="300" alt="Calendar popup with a monthly grid and navigation controls"> |
+
+| Control Centre | Background app monitor |
+| :---: | :---: |
+| <img src="docs/screenshots/control-center.jpg" width="380" alt="Side Control Centre with brightness and volume sliders and quick settings"> | <img src="docs/screenshots/background-app-monitor.jpg" width="380" alt="Background app monitor with searchable running processes"> |
+
+| App launcher | Wallpaper selector |
+| :---: | :---: |
+| <img src="docs/screenshots/app-launcher.jpg" width="420" alt="Spotlight app launcher showing a Firefox search result"> | <img src="docs/screenshots/wallpaper-selector.jpg" width="300" alt="Wallpaper selector with a stack of desktop wallpaper previews"> |
+
+---
+
 ## Philosophy
 
 VerumDot strips the desktop down to what actually matters: **readability, speed, and presence**.
