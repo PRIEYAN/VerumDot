@@ -31,6 +31,10 @@ luajit <(curl -fsSL https://github.com/PRIEYAN/VerumDot/raw/main/install.lua)
 
 ## Desktop screenshots
 
+![VerumDot workspace with the calendar, Spotify, background app monitor, Control Centre, wallpaper selector, and app launcher open together](docs/screenshots/all-popups.jpg)
+
+*All six popups arranged on one Hyprland workspace.*
+
 | Spotify popup | Calendar |
 | :---: | :---: |
 | <img src="docs/screenshots/spotify.jpg" width="380" alt="Spotify popup with album art and playback controls"> | <img src="docs/screenshots/calendar.jpg" width="300" alt="Calendar popup with a monthly grid and navigation controls"> |
