@@ -5,6 +5,12 @@
 local vertical_gap = 2  -- same clear space below Waybar and above the bottom edge
 
 hl.config({
+    -- Prefer a separate cursor plane so pointer motion can update independently
+    -- of desktop redraws. Hyprland falls back when the output lacks one.
+    cursor = {
+        no_hardware_cursors = 0,
+    },
+
     general = {
         gaps_in     = 2,   -- per window, so 4px between two tiled windows
         -- No outer gap at the sides, so window borders sit on the screen

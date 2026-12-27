@@ -6,7 +6,7 @@ hold/toggle settings and live CPU/RAM/swap measurements. Dictated text does not
 appear in this settings popup.
 
 The default key is **XF86Launch2** (the OMEN key). Focus a text field, then hold
-the key for 0.7 seconds to start speaking and release to finish. Shorter presses
+the key for 0.3 seconds to start speaking and release to finish. Shorter presses
 do nothing: they do not open the microphone or load the engine. In toggle mode, press once to start and
 again to finish, or press Escape. Escape is consumed only while toggle dictation
 is running; it finishes capture and collapses the popup without stealing keyboard
@@ -32,17 +32,12 @@ briefly to confirm **Text copied**.
 Already inserted words are never backspaced; Tiny can revise earlier words, so
 check the result for recognition mistakes.
 
-The native OpenWhispr accessibility probe checks for a writable field before
-typing. When no supported field is found, the complete dictation is copied to
-the clipboard and the waveform popup says **Text copied** before closing.
-If focus moves away during dictation, remaining output also falls back to the
-clipboard. Apps must expose their focused field through AT-SPI accessibility.
-Terminal widgets and focused applications with a live foreground pseudo-terminal
-also accept dictation, including CLI prompts such as Codex. Detection follows the
-process tree rather than a list of terminal or browser names. Terminal programs
-receive ordinary text; their current mode determines how they handle it (for
-example, an editor must be in insert mode). Other unexposed fields and password
-fields fall back to copying. Keep the destination focused until recognition finishes.
+VoiceMog checks that the original window is still active before each insertion.
+If the window changes, the accessibility probe reports a non-editable field,
+or typing fails, VoiceMog copies the full dictation to the clipboard and shows
+**Text copied**. When the probe cannot identify the field or times out, VoiceMog
+still attempts to type into the active window. Keep the intended text field
+focused until recognition finishes. In a terminal editor, stay in insert mode.
 Line breaks are flattened; dictation never sends Enter. Microphone mute is
 respected. Recording is capped at two minutes.
 

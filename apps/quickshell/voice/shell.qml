@@ -130,7 +130,7 @@ ShellRoot {
                     Text { text: voice.label; color: Theme.muted; font.family: Theme.uiFont; font.pixelSize: 12 }
                     Text { text: "Whisper Tiny · English · local · CPU only"; color: Theme.faint; font.family: Theme.uiFont; font.pixelSize: 11 }
                     RowLayout {
-                        Button { label: "Hold 0.7s to talk"; selected: voice.state.mode !== "toggle"; onClicked: voice.run("mode", "hold") }
+                        Button { label: "Hold 0.3s to talk"; selected: voice.state.mode !== "toggle"; onClicked: voice.run("mode", "hold") }
                         Button { label: "Press to toggle"; selected: voice.state.mode === "toggle"; onClicked: voice.run("mode", "toggle") }
                     }
                     RowLayout {
@@ -164,7 +164,7 @@ ShellRoot {
                         text: root.editingKey ? "Type a shortcut: SUPER + V, F8, or Control_R.\nSave applies it immediately and remembers it." : "OMEN sends an immediate release. Choose another key for hold-to-talk."
                         wrapMode: Text.Wrap; color: Theme.muted; font.family: Theme.uiFont; font.pixelSize: 11
                     }
-                    Text { Layout.fillWidth: true; text: "Focus any text field, then use your voice key.\n" + (voice.state.mode === "toggle" ? "Press Esc or the voice key again to finish.\n" : "") + "Without a writable field, speech is copied."; wrapMode: Text.Wrap; color: Theme.muted; font.family: Theme.uiFont; font.pixelSize: 12 }
+                    Text { Layout.fillWidth: true; text: "Focus any text field, then use your voice key.\n" + (voice.state.mode === "toggle" ? "Press Esc or the voice key again to finish.\n" : "") + "Keep the cursor in the field while dictating."; wrapMode: Text.Wrap; color: Theme.muted; font.family: Theme.uiFont; font.pixelSize: 12 }
                     Button { visible: root.working; label: "Cancel dictation"; onClicked: voice.run("cancel") }
                     Metric { label: "CPU · 100% = one core"; value: Number(root.usage.cpu || 0).toFixed(1) + "%"; high: root.usage.cpu > 95 }
                     Metric { label: "RAM"; value: root.memory(root.usage.ramKiB) }

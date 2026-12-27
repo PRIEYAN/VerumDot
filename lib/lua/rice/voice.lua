@@ -48,7 +48,8 @@ end
 function M.start()
     if M.active('verumdot-dictation') then return end
     if not os.getenv('VERUMDOT_VOICE_SOURCE') and require('rice.hardware').muted(true) then M.fail('Microphone is muted. Unmute it in the side menu before dictating.') end
-    M.state{holdReleased=false};M.enable();local target=H.query('activewindow').address or ''
+    local target=H.query('activewindow').address or ''
+    M.state{holdReleased=false};M.enable()
     M.state{phase='starting',error='',transcript=''};if M.mode()=='toggle' then M.escape(true) end
     local ok=pcall(M.unit,'verumdot-dictation','_record',target);if not ok then M.escape(false);M.fail('Could not start microphone capture.') end
 end
@@ -65,15 +66,13 @@ function M.stable(previous,current)
 end
 function M.input_ready(target)
     local ok,window=pcall(H.query,'activewindow');if not ok or target=='' or target=='0x0' or window.address~=target then return false end
-    local pid=tonumber(window.pid);if not pid or pid<=0 or not P.which(M.data..'/bin/text-probe') then return false end
-    local verdict,rc=P.run({M.data..'/bin/text-probe','--probe-editable',tostring(pid),window.title or ''},{timeout=1.5});verdict=S.trim(verdict)
-    if verdict=='EDITABLE' or verdict=='TERMINAL' then return true end
-    if rc==0 and verdict~='NO_ELEMENT' then return false end
-    local parents,candidates={},{}
-    for _,line in ipairs(S.lines(S.run({'ps','-eo','pid=,ppid=,tty=,tpgid='}))) do local child,parent,tty,tpgid=line:match('^%s*(%d+)%s+(%d+)%s+(%S+)%s+([%-%d]+)')
-        if child then parents[tonumber(child)]=tonumber(parent);if tty:match('^pts/') and tonumber(tpgid)>0 then candidates[#candidates+1]=tonumber(child) end end
+    local probe=M.data..'/bin/text-probe'
+    if window.pid and P.which(probe) then
+        local verdict,rc=P.run({probe,'--probe-editable',tostring(window.pid),window.title or ''},{timeout=1})
+        if rc==0 and S.trim(verdict)=='NOT_EDITABLE' then return false end
     end
-    for _,child in ipairs(candidates) do for _=1,128 do if child==pid then return true end;child=parents[child];if not child or child<=1 then break end end end;return false
+    ok,window=pcall(H.query,'activewindow')
+    return ok and window.address==target
 end
 local function signals()
     -- Signal callbacks only set a flag. Disable JIT in this worker so callbacks
@@ -89,13 +88,17 @@ function M.engine_run()
 end
 function M.record(target)
     local signal=signals();local recorder;local ok,err=xpcall(function()
-        local route=M.input_ready(target) and 'type' or 'copy';local full,committed,previous='','',''
+        local route='type';local full,committed,previous='','',''
+        local function insert(text)
+            if not M.input_ready(target) then return false end
+            local _,rc=P.run({'wtype','-'},{input=text,timeout=math.max(5,#text*.05)})
+            return rc==0
+        end
         local function append(hypothesis)
             local words=S.words(hypothesis);local prior=S.words(committed);local suffix={};for i=#prior+1,#words do suffix[#suffix+1]=words[i] end
             local addition=table.concat(suffix,' ');if addition=='' then return end;local separator=full~='' and ' ' or '';full=full..separator..addition
-            if route=='type' then
-                if M.input_ready(target) then if select(2,P.run({'wtype','-'},{input=separator..addition,timeout=5}))~=0 then route='copy' end else route='copy' end
-            end;committed=committed..(committed~='' and ' ' or '')..addition
+            if route=='type' and not insert(separator..addition) then route='copy' end
+            committed=committed..(committed~='' and ' ' or '')..addition
         end
         S.write(M.run..'/recording.pcm','');recorder=P.spawn({'pw-record','--target',os.getenv('VERUMDOT_VOICE_SOURCE') or 'auto','--rate','16000','--channels','1','--format','s16','--raw','--sample-count','1920000',M.run..'/recording.pcm'},{inherit=true})
         M.save_pid('recorder',recorder.pid);M.phase('recording');if S.exists(M.run..'/stop-request') then P.C.kill(recorder.pid,2) end
@@ -104,7 +107,7 @@ function M.record(target)
             local alive=M.load_pid('recorder')~=nil;local final=not alive
             if final then P.status(recorder.pid,true);recorder=nil;M.phase('transcribing') end
             local total=(P.stat(M.run..'/recording.pcm') or {}).size or 0;total=math.floor(total/2)*2;local count=total-segment
-            if count>=9600 and (final or total-last>=40000) then
+            if count>=9600 and (final or total-last>=24000) then
                 local file=assert(io.open(M.run..'/recording.pcm','rb'));file:seek('set',segment);local bytes=file:read(count) or '';file:close();last=total
                 if M.rms(bytes)<100 then segment=total;previous='';committed=''
                 else
@@ -168,15 +171,15 @@ function M.action(action,value)
         print(string.format('%.4f',math.min(1,3*math.sqrt(M.rms(bytes)/32768))));io.stdout:flush();P.sleep(.1) end
     elseif action=='panel' then return require('rice.desktop').toggle('voice','voice')
     elseif action=='install' then require('rice.voice_install').install();M.init();M.state{error=''};return end
-    if action=='key-down' and M.mode()=='toggle' then action='toggle-record' end
+    if action=='key-up' and M.mode()=='toggle' then return end
     if action=='escape' and M.mode()~='toggle' then return end
-    local release_mode=action=='key-up' and M.mode();if release_mode=='hold' then M.state{holdReleased=true} end
     local lock=assert(P.lock(M.run..'/action.lock',20),'Voice action is still running.')
+    if action=='key-down' and M.mode()=='toggle' then action='toggle-record' end
     if action=='key-down' then
         if S.exists(M.run..'/hold-pending') then return end
-        local token=tostring(P.pid());S.atomic(M.run..'/hold-pending',token);P.unlock(lock);lock=nil;P.sleep(.7);lock=assert(P.lock(M.run..'/action.lock',20))
+        local token=tostring(P.pid());S.atomic(M.run..'/hold-pending',token);P.unlock(lock);lock=nil;P.sleep(.3);lock=assert(P.lock(M.run..'/action.lock',20))
         if S.read(M.run..'/hold-pending')~=token or M.mode()~='hold' then return end;os.remove(M.run..'/stop-request');M.start()
-    elseif action=='key-up' then os.remove(M.run..'/hold-pending');if release_mode=='hold' then M.state{holdReleased=true};M.stop() end
+    elseif action=='key-up' then os.remove(M.run..'/hold-pending');M.state{holdReleased=true};M.stop()
     elseif action=='escape' then if M.active('verumdot-dictation') then M.state{holdReleased=true};M.stop() else M.escape(false) end
     elseif action=='bind-key' then M.bind(value or '')
     elseif action=='mode' then
@@ -194,5 +197,6 @@ function M.action(action,value)
         elseif action=='cancel' then os.remove(M.run..'/hold-pending');stop('verumdot-dictation');M.escape(false);M.phase(M.active('verumdot-voice') and 'ready' or 'off')
         else error('Unknown voice action',0) end
     end
+    P.unlock(lock)
 end
 return M

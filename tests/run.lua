@@ -147,6 +147,25 @@ test('theme INI edits preserve unrelated settings and avoid duplicates',function
     local file=temporary..'/theme.ini';S.write(file,'[Other]\nkeep=yes\n[Settings]\ntheme=old\n')
     require('rice.theme').ini(file,'Settings','theme','new');equal(S.read(file),'[Other]\nkeep=yes\n[Settings]\ntheme=new\n')
 end)
+test('touchpads follow udev across machines and skip companion mice',function()
+    local detect=assert(loadfile(root..'/config/touchpads.lua'))()
+    local files={}
+    local function read(path) return files[path] end
+    local devices='/proc/bus/input/devices'
+    equal(detect(read),{})
+    files[devices]='N: Name="Wireless Touchpad"\nH: Handlers=mouse0 event3\n\n'
+    files['/sys/class/input/event3/dev']='13:67\n'
+    files['/run/udev/data/c13:67']='E:ID_INPUT_MOUSE=1\n'
+    equal(detect(read),{})
+    for _,id in ipairs({19,27}) do
+        files[devices]=files[devices]..'N: Name="Precision Pad, USB"\nH: Handlers=event'..id..' mouse1\n\n'
+        files['/sys/class/input/event'..id..'/dev']='13:'..(64+id)..'\n'
+        files['/run/udev/data/c13:'..(64+id)]='E:ID_INPUT_TOUCHPAD=1\n'
+    end
+    equal(detect(read),{'precision-pad--usb','precision-pad--usb-1'})
+    files[devices]='N: Name="Generic Trackpad"\nH: Handlers=event8\n\nN: Name="USB Mouse"\nH: Handlers=event9'
+    equal(detect(read),{'generic-trackpad'})
+end)
 test('every runtime entrypoint resolves a registered Lua handler',function()
     local C=require('rice.commands').handlers
     for name in pairs(C) do local file=root..'/scripts/'..name..'.lua';if not S.exists(file) then file=root..'/apps/waybar/scripts/'..name..'.lua' end;assert(loadfile(file),file) end

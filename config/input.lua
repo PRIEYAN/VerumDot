@@ -1,5 +1,15 @@
--- Touchpad gestures.
+local settings = require("config.settings")
+local touchpads = require("config.touchpads")
 
+for _, name in ipairs(touchpads()) do
+    hl.device({
+        name = name,
+        accel_profile = "flat",
+        sensitivity = settings.touchpad_sensitivity,
+    })
+end
+
+-- Touchpad gestures.
 local scripts = os.getenv("HOME") .. "/.config/hypr/scripts"
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })

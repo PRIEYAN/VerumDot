@@ -440,7 +440,14 @@ Applies inside Neovim once the overlay is deployed — see [`apps/nvim/`](apps/n
 | `SPACE` + `tt` | Toggle the terminal dock |
 | `Esc` `Esc` | Leave terminal mode |
 
-### Gestures
+### Cursor and gestures
+
+VerumDot prefers hardware cursor rendering by default. Check the active path
+for each display with `hyprctl -j monitors | jq '.[] | {name, hardwareCursorsInUse}'`.
+
+VerumDot detects touchpads at startup and on config reload. Adjust
+`touchpad_sensitivity` in `config/settings.lua` from `-1.0` to `1.0` for slower
+or faster flat tracking. Run `hyprctl reload` after connecting a new trackpad.
 
 | Gesture | Action |
 |---------|--------|

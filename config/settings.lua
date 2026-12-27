@@ -12,6 +12,9 @@ return {
     voice_key = "f12",
     voice_mode = "hold",
 
+    -- Flat pointer speed for detected touchpads only (-1.0 to 1.0).
+    touchpad_sensitivity = 1,
+
     -- Primary output. Replace `eDP-1` with yours if different
     -- (`hyprctl -j monitors`); an empty output applies to any display.
     monitor_output   = "eDP-1",

@@ -12,8 +12,28 @@ local exec = hl.dsp.exec_cmd
 -- Both edges are bound; the session preference decides hold vs toggle.
 local voice_key = settings.voice_key or "XF86Launch2"
 if voice_key ~= "" then
-    hl.bind(voice_key, exec(scripts .. "/voice-agent.lua key-down"))
-    hl.bind(voice_key, exec(scripts .. "/voice-agent.lua key-up"), { release = true })
+    voice_key = voice_key:gsub("f(%d+)$", "F%1")
+    local pressed_code, voice_code
+    local held = false
+    local function release_voice()
+        if held then
+            held, voice_code = false, nil
+            hl.dispatch(exec(scripts .. "/voice-agent.lua key-up"))
+        end
+    end
+    hl.on("input.keyboard.key", function(code, _, state)
+        if state == 1 then
+            pressed_code = code
+        elseif state == 0 and code == voice_code then
+            release_voice()
+        end
+    end)
+    hl.bind(voice_key, release_voice, { release = true })
+    hl.bind(voice_key, function()
+        if held then return end
+        held, voice_code = true, pressed_code
+        hl.dispatch(exec(scripts .. "/voice-agent.lua key-down"))
+    end)
 end
 -- Escape is consumed only while toggle dictation is listening.
 verumdot_voice_escape = hl.bind("escape", exec(scripts .. "/voice-agent.lua escape"))
